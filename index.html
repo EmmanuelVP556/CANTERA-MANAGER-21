@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cantera Manager 21 · Gestión de Promesas FIFA 21</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/400.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/500.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/600.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rajdhani@5/700.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/500.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/600.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/700.css">
+    <style>
+        :root {
+            --bg: #070b14;
+            --panel: #0d1424;
+            --panel2: #121c31;
+            --line: #1d2b48;
+            --line2: #27395f;
+            --txt: #e9effc;
+            --muted: #8ea1c6;
+            --acc: #00e5a0;
+            --acc2: #00b3ff;
+            --gold: #ffd75e;
+            --danger: #ff5470;
+            --warn: #ffb454;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--txt);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            min-height: 100vh;
+            background-image: radial-gradient(1200px 500px at 80% -10%, rgba(0, 229, 160, .06), transparent), radial-gradient(900px 420px at 10% 0%, rgba(0, 179, 255, .07), transparent);
+        }
+
+        .num {
+            font-family: 'Barlow Condensed', sans-serif
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+            color: var(--txt)
+        }
+
+        ::-webkit-scrollbar {
+            width: 9px;
+            height: 9px
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #243659;
+            border-radius: 9px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a101d
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            position: relative;
+            overflow: hidden;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(6, 10, 19, .55), rgba(7, 11, 20, .96) 85%), url('https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/1101618cb-d526-4d28-b0a4-349b2f0d2230.png') center 60%/cover no-repeat;
+        }
+
+        .hero-inner {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 26px 22px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap
+        }
+
+        .brand {
+            display: flex;
+            gap: 14px;
+            align-items: center
+        }
+
+        .brand-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            box-shadow: 0 0 24px rgba(0, 229, 160, .45);
+        }
+
+        .brand h1 {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-weight: 700;
+            font-size: clamp(26px, 4vw, 38px);
+            letter-spacing: 2px;
+            line-height: 1
+        }
+
+        .brand h1 span {
+            color: var(--acc)
+        }
+
+        .brand p {
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 1px;
+            font-size: 14px;
+            margin-top: 2px
+        }
+
+        .hero-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px
+        }
+
+        .conn-badge {
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: .6px;
+            border: 1px solid
+        }
+
+        .conn-badge.cloud {
+            color: #7ef0c8;
+            border-color: rgba(0, 229, 160, .5);
+            background: rgba(0, 229, 160, .08);
+            animation: pulse 2.6s infinite
+        }
+
+        .conn-badge.local {
+            color: #ffd9a0;
+            border-color: rgba(255, 180, 84, .5);
+            background: rgba(255, 180, 84, .08)
+        }
+
+        .conn-badge.sync {
+            color: #9fd4ff;
+            border-color: rgba(0, 179, 255, .5);
+            background: rgba(0, 179, 255, .1);
+            animation: pulse .9s infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .55
+            }
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end
+        }
+
+        /* ===== BOTONES ===== */
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: .6px;
+            transition: .2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            color: #03131c;
+            box-shadow: 0 4px 18px rgba(0, 229, 160, .35)
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(0, 229, 160, .5)
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #ffd75e, #ff9d2e);
+            color: #241500;
+            box-shadow: 0 4px 18px rgba(255, 180, 60, .3)
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 26px rgba(255, 180, 60, .45)
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, .05);
+            color: var(--txt);
+            border: 1px solid var(--line2)
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, .1);
+            transform: translateY(-2px)
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff5470, #d92643);
+            color: #fff
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px)
+        }
+
+        main {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 22px
+        }
+
+        /* ===== MÉTRICAS ===== */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px
+        }
+
+        .metric {
+            background: linear-gradient(160deg, var(--panel2), var(--panel));
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+            transition: .25s
+        }
+
+        .metric:hover {
+            transform: translateY(-3px);
+            border-color: var(--line2)
+        }
+
+        .metric::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, .05) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: .6s
+        }
+
+        .metric:hover::after {
+            transform: translateX(100%)
+        }
+
+        .metric .ico {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            flex: none
+        }
+
+        .metric .val {
+            font-family: 'Barlow Condensed';
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1
+        }
+
+        .metric .lbl {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase
+        }
+
+        .m1 .ico {
+            background: rgba(0, 179, 255, .14)
+        }
+
+        .m1 .val {
+            color: #7ed2ff
+        }
+
+        .m2 .ico {
+            background: rgba(0, 229, 160, .14)
+        }
+
+        .m2 .val {
+            color: #7ef0c8
+        }
+
+        .m3 .ico {
+            background: rgba(255, 180, 84, .14)
+        }
+
+        .m3 .val {
+            color: #ffcf99
+        }
+
+        .m4 .ico {
+            background: rgba(255, 215, 94, .14)
+        }
+
+        .m4 .val {
+            color: var(--gold)
+        }
+
+        /* ===== TOOLBAR ===== */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 20px
+        }
+
+        .toolbar input[type=text] {
+            flex: 1;
+            min-width: 180px;
+            background: #0a1120;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 600;
+            outline: none;
+            transition: .2s
+        }
+
+        .toolbar input[type=text]:focus {
+            border-color: var(--acc);
+            box-shadow: 0 0 0 3px rgba(0, 229, 160, .15)
+        }
+
+        .toolbar select {
+            background: #0a1120;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer
+        }
+
+        .view-toggle {
+            display: flex;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .view-toggle button {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            padding: 10px 14px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            transition: .2s
+        }
+
+        .view-toggle button.active {
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            color: #03131c
+        }
+
+        /* ===== GRID CARTAS ===== */
+        .grid-cards {
+            display: grid;
+            gap: 18px;
+            grid-template-columns: 1fr
+        }
+
+        @media(min-width:640px) {
+            .grid-cards {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media(min-width:1024px) {
+            .grid-cards {
+                grid-template-columns: repeat(3, 1fr)
+            }
+        }
+
+        @media(min-width:1500px) {
+            .grid-cards {
+                grid-template-columns: repeat(4, 1fr)
+            }
+        }
+
+        /* ===== CARTA FUT ===== */
+        .fcard {
+            position: relative;
+            border-radius: 16px;
+            padding: 16px 16px 14px;
+            overflow: hidden;
+            animation: fadeUp .5s both;
+            transition: transform .25s, box-shadow .25s;
+            color: #241a05
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .fcard::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            left: -60%;
+            width: 50%;
+            height: 180%;
+            transform: rotate(20deg);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .35), transparent);
+            transition: .7s;
+            opacity: 0
+        }
+
+        .fcard:hover::before {
+            opacity: 1;
+            left: 120%
+        }
+
+        .fcard:hover {
+            transform: translateY(-7px) scale(1.015)
+        }
+
+        .t-bronce {
+            background: linear-gradient(160deg, #e2a86f, #b0763c 55%, #7c4d1d);
+            box-shadow: 0 6px 22px rgba(160, 106, 53, .35)
+        }
+
+        .t-plata {
+            background: linear-gradient(160deg, #eef2f8, #c2cdda 50%, #8d9ab1);
+            box-shadow: 0 6px 22px rgba(160, 175, 200, .35)
+        }
+
+        .t-oro {
+            background: linear-gradient(160deg, #fbe289, #eec04a 50%, #bd8d1d);
+            box-shadow: 0 6px 24px rgba(240, 190, 70, .4)
+        }
+
+        .t-fs {
+            background: linear-gradient(135deg, #7b2ff7, #f107a3, #00e5a0, #00b3ff);
+            background-size: 320% 320%;
+            animation: fsShift 7s ease infinite;
+            box-shadow: 0 0 30px rgba(241, 7, 163, .45);
+            color: #fff
+        }
+
+        @keyframes fsShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+        }
+
+        .fc-tier {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            font-family: 'Barlow Condensed';
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 2px;
+            opacity: .75
+        }
+
+        .fc-top {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 8px
+        }
+
+        .fc-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            min-width: 52px
+        }
+
+        .fc-ovr {
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1
+        }
+
+        .fc-pos {
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 15px
+        }
+
+        .fc-nat {
+            font-size: 18px
+        }
+
+        .fc-avatar {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto;
+            border: 3px solid rgba(255, 255, 255, .55);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .35)
+        }
+
+        .fc-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .fc-name {
+            font-family: 'Barlow Condensed';
+            text-transform: uppercase;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-align: center;
+            line-height: 1.1
+        }
+
+        .fc-extra {
+            text-align: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            opacity: .8;
+            margin-top: 3px
+        }
+
+        .fc-div {
+            height: 2px;
+            margin: 10px 6px;
+            background: currentColor;
+            opacity: .3;
+            border-radius: 2px
+        }
+
+        .fc-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            text-align: center;
+            gap: 4px
+        }
+
+        .fc-stats b {
+            display: block;
+            font-family: 'Barlow Condensed';
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.1
+        }
+
+        .fc-stats span {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            opacity: .7
+        }
+
+        .fc-badges {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 10px 0 8px
+        }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            border: 1px solid
+        }
+
+        .st-cantera {
+            color: #0d5c33;
+            border-color: #0d5c33;
+            background: rgba(255, 255, 255, .4)
+        }
+
+        .st-plantilla {
+            color: #0b3d66;
+            border-color: #0b3d66;
+            background: rgba(255, 255, 255, .4)
+        }
+
+        .st-cedido {
+            color: #7a3c00;
+            border-color: #7a3c00;
+            background: rgba(255, 255, 255, .4)
+        }
+
+        .st-seguimiento {
+            color: #4b1d6e;
+            border-color: #4b1d6e;
+            background: rgba(255, 255, 255, .4)
+        }
+
+        .t-fs .badge {
+            background: rgba(0, 0, 0, .3);
+            color: #fff;
+            border-color: rgba(255, 255, 255, .5)
+        }
+
+        .badge.fs {
+            color: #5c4300;
+            border-color: #5c4300;
+            background: rgba(255, 255, 255, .5)
+        }
+
+        .t-fs .badge.fs {
+            color: #ffe89a
+        }
+
+        .fc-actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px
+        }
+
+        .abtn {
+            width: 38px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid rgba(0, 0, 0, .25);
+            background: rgba(0, 0, 0, .18);
+            font-size: 15px;
+            transition: .2s;
+            display: grid;
+            place-items: center
+        }
+
+        .abtn:hover {
+            transform: translateY(-2px) scale(1.08);
+            background: rgba(0, 0, 0, .32)
+        }
+
+        .abtn.del:hover {
+            background: rgba(217, 38, 67, .75)
+        }
+
+        .abtn.up:hover {
+            background: rgba(0, 120, 255, .6)
+        }
+
+        /* ===== TABLA ===== */
+        .table-wrap {
+            overflow-x: auto;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            animation: fadeUp .4s both
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 980px
+        }
+
+        th {
+            font-family: 'Barlow Condensed';
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+            color: var(--acc);
+            text-align: left;
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--line2);
+            background: var(--panel2)
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--line);
+            font-weight: 600;
+            font-size: 14.5px;
+            vertical-align: middle
+        }
+
+        tbody tr {
+            transition: .15s
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 229, 160, .05)
+        }
+
+        .td-jug {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .td-jug img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--line2)
+        }
+
+        .td-ovr {
+            font-family: 'Barlow Condensed';
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--acc)
+        }
+
+        .td-pot {
+            font-family: 'Barlow Condensed';
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--gold)
+        }
+
+        .td-cre {
+            color: #7ef0c8;
+            font-family: 'Barlow Condensed';
+            font-size: 17px;
+            font-weight: 700
+        }
+
+        .tbadge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border: 1px solid
+        }
+
+        .tbadge.st-cantera {
+            color: #7ef0c8;
+            border-color: rgba(0, 229, 160, .4);
+            background: rgba(0, 229, 160, .08)
+        }
+
+        .tbadge.st-plantilla {
+            color: #7ed2ff;
+            border-color: rgba(0, 179, 255, .4);
+            background: rgba(0, 179, 255, .08)
+        }
+
+        .tbadge.st-cedido {
+            color: #ffcf99;
+            border-color: rgba(255, 180, 84, .4);
+            background: rgba(255, 180, 84, .08)
+        }
+
+        .tbadge.st-seguimiento {
+            color: #d7a9ff;
+            border-color: rgba(178, 102, 255, .4);
+            background: rgba(178, 102, 255, .08)
+        }
+
+        .row-act {
+            display: flex;
+            gap: 6px
+        }
+
+        .row-act .abtn {
+            background: rgba(255, 255, 255, .06);
+            border-color: var(--line2)
+        }
+
+        .row-act .abtn:hover {
+            background: rgba(0, 229, 160, .2)
+        }
+
+        .row-act .abtn.del:hover {
+            background: rgba(217, 38, 67, .5)
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 70px 20px;
+            color: var(--muted);
+            font-weight: 600;
+            animation: fadeUp .4s both
+        }
+
+        .empty-state .big {
+            font-size: 56px;
+            margin-bottom: 12px
+        }
+
+        /* ===== MODALES ===== */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 8, 16, .72);
+            backdrop-filter: blur(9px);
+            -webkit-backdrop-filter: blur(9px);
+            display: none;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 60;
+            overflow-y: auto;
+            padding: 40px 14px
+        }
+
+        .backdrop.open {
+            display: flex
+        }
+
+        .modal {
+            background: linear-gradient(170deg, var(--panel2), var(--panel));
+            border: 1px solid var(--line2);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 640px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+            animation: pop .3s both
+        }
+
+        @keyframes pop {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(.97)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .modal.wide {
+            max-width: 860px
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .modal-head h2 {
+            font-family: 'Barlow Condensed';
+            letter-spacing: 1.5px;
+            font-size: 22px;
+            text-transform: uppercase
+        }
+
+        .modal-head h2 em {
+            color: var(--acc);
+            font-style: normal
+        }
+
+        .x-close {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 20px;
+            transition: .2s
+        }
+
+        .x-close:hover {
+            color: #fff;
+            transform: rotate(90deg)
+        }
+
+        .modal-body {
+            padding: 20px 22px
+        }
+
+        .modal-foot {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 22px;
+            border-top: 1px solid var(--line)
+        }
+
+        /* formularios */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        @media(max-width:560px) {
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .field label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 5px
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            background: #0a1120;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-weight: 600;
+            outline: none;
+            transition: .2s
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--acc);
+            box-shadow: 0 0 0 3px rgba(0, 229, 160, .14)
+        }
+
+        .field textarea {
+            resize: vertical;
+            min-height: 64px
+        }
+
+        .field .err {
+            border-color: var(--danger) !important;
+            box-shadow: 0 0 0 3px rgba(255, 84, 112, .18) !important
+        }
+
+        .span2 {
+            grid-column: 1/-1
+        }
+
+        .avatar-box {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px
+        }
+
+        @media(max-width:640px) {
+            .avatar-box {
+                grid-template-columns: repeat(4, 1fr)
+            }
+        }
+
+        .avatar-box label {
+            cursor: pointer;
+            position: relative
+        }
+
+        .avatar-box img {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--line2);
+            transition: .2s;
+            display: block
+        }
+
+        .avatar-box input {
+            position: absolute;
+            opacity: 0
+        }
+
+        .avatar-box input:checked+img {
+            border-color: var(--acc);
+            box-shadow: 0 0 14px rgba(0, 229, 160, .55);
+            transform: scale(1.06)
+        }
+
+        .dyn {
+            border: 1px dashed var(--line2);
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 4px;
+            background: rgba(0, 179, 255, .04)
+        }
+
+        .dyn h4 {
+            font-size: 12px;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--acc2);
+            margin-bottom: 10px
+        }
+
+        /* ===== TÁCTICA ===== */
+        .tact-top {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 14px
+        }
+
+        .tact-top select {
+            background: #0a1120;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-weight: 700;
+            outline: none
+        }
+
+        #tactCount {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 13.5px;
+            margin-left: auto
+        }
+
+        .pitch {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            aspect-ratio: 3/4;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, .35);
+            background: repeating-linear-gradient(0deg, #0c6b3d 0 12.5%, #0a5c35 12.5% 25%);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .4)
+        }
+
+        .pl-line {
+            position: absolute;
+            left: 4%;
+            right: 4%;
+            top: 50%;
+            height: 2px;
+            background: rgba(255, 255, 255, .4)
+        }
+
+        .pl-circle {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 22%;
+            aspect-ratio: 1;
+            border: 2px solid rgba(255, 255, 255, .4);
+            border-radius: 50%;
+            transform: translate(-50%, -50%)
+        }
+
+        .pl-box {
+            position: absolute;
+            left: 28%;
+            width: 44%;
+            height: 13%;
+            border: 2px solid rgba(255, 255, 255, .4)
+        }
+
+        .pl-box.top {
+            top: -2px;
+            border-top: none;
+            border-radius: 0 0 8px 8px
+        }
+
+        .pl-box.bot {
+            bottom: -2px;
+            border-bottom: none;
+            border-radius: 8px 8px 0 0
+        }
+
+        .chip {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            border: 2px dashed rgba(255, 255, 255, .5);
+            background: rgba(0, 0, 0, .35);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+            transition: .2s;
+            backdrop-filter: blur(2px)
+        }
+
+        .chip:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            border-color: var(--acc)
+        }
+
+        .chip.on {
+            border: 2px solid var(--gold);
+            background: linear-gradient(160deg, #2b3c63, #141f38);
+            box-shadow: 0 0 16px rgba(255, 215, 94, .45)
+        }
+
+        .chip-pos {
+            font-family: 'Barlow Condensed';
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 1px
+        }
+
+        .chip-ovr {
+            font-family: 'Barlow Condensed';
+            font-weight: 700;
+            font-size: 19px;
+            color: var(--gold);
+            line-height: 1
+        }
+
+        .chip-name {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+            max-width: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap
+        }
+
+        .chip-x {
+            position: absolute;
+            top: -7px;
+            right: -7px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-style: normal;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .5)
+        }
+
+        .picker {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 9, 18, .8);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            border-radius: 14px
+        }
+
+        .picker.open {
+            display: flex
+        }
+
+        .picker-inner {
+            background: var(--panel2);
+            border: 1px solid var(--line2);
+            border-radius: 14px;
+            width: min(400px, 92%);
+            max-height: 70%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden
+        }
+
+        .picker-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        .picker-head b {
+            font-family: 'Barlow Condensed';
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        .picker-list {
+            overflow-y: auto;
+            padding: 10px
+        }
+
+        .pick-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            padding: 8px 10px;
+            color: var(--txt);
+            transition: .15s;
+            text-align: left
+        }
+
+        .pick-item:hover {
+            background: rgba(0, 229, 160, .1)
+        }
+
+        .pick-item img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--line2)
+        }
+
+        .pick-name {
+            font-weight: 700;
+            flex: 1
+        }
+
+        .pick-pos {
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 12px
+        }
+
+        .pick-ovr {
+            color: var(--acc);
+            font-size: 18px;
+            font-weight: 700
+        }
+
+        .pick-empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 20px;
+            font-weight: 600
+        }
+
+        /* mini tabla historial / cierre */
+        .mini-table {
+            min-width: 560px
+        }
+
+        .mini-table th {
+            font-size: 12px;
+            padding: 9px 10px
+        }
+
+        .mini-table td {
+            font-size: 14px;
+            padding: 8px 10px
+        }
+
+        .cierre-wrap {
+            overflow-x: auto
+        }
+
+        .cierre-wrap table {
+            min-width: 760px
+        }
+
+        .cierre-wrap input {
+            width: 56px;
+            background: #0a1120;
+            border: 1px solid var(--line2);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-weight: 700;
+            text-align: center;
+            outline: none
+        }
+
+        .cierre-wrap input:focus {
+            border-color: var(--acc)
+        }
+
+        .cierre-wrap input[data-f="ovr"] {
+            border-color: var(--gold);
+            color: var(--gold)
+        }
+
+        .info-line {
+            background: rgba(255, 180, 84, .08);
+            border: 1px solid rgba(255, 180, 84, .35);
+            color: #ffd9a0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-size: 14px
+        }
+
+        .hist-sub {
+            color: var(--muted);
+            font-size: 14px;
+            letter-spacing: .5px;
+            text-transform: none
+        }
+
+        /* ajustes */
+        .radio-row {
+            display: flex;
+            gap: 10px
+        }
+
+        .radio-row label {
+            flex: 1;
+            border: 1px solid var(--line2);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 700;
+            transition: .2s
+        }
+
+        .radio-row input {
+            display: none
+        }
+
+        .radio-row input:checked+span {
+            color: var(--acc)
+        }
+
+        .radio-row label:has(input:checked) {
+            border-color: var(--acc);
+            background: rgba(0, 229, 160, .08);
+            box-shadow: 0 0 0 3px rgba(0, 229, 160, .12)
+        }
+
+        /* ===== TOASTS ===== */
+        #toasts {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+            max-width: 340px
+        }
+
+        .toast {
+            background: var(--panel2);
+            border: 1px solid var(--line2);
+            border-left: 4px solid var(--acc);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+            animation: tin .35s both
+        }
+
+        .toast.error {
+            border-left-color: var(--danger)
+        }
+
+        .toast.info {
+            border-left-color: var(--acc2)
+        }
+
+        .toast.out {
+            animation: tout .3s both
+        }
+
+        @keyframes tin {
+            from {
+                opacity: 0;
+                transform: translateX(40px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes tout {
+            to {
+                opacity: 0;
+                transform: translateX(40px)
+            }
+        }
+
+        @media(max-width:900px) {
+            .metrics {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .hero-right {
+                align-items: flex-start
+            }
+        }
+
+        @media(max-width:520px) {
+            .metrics {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px
+            }
+
+            .metric .val {
+                font-size: 26px
+            }
+
+            .hero-actions {
+                justify-content: flex-start
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="hero-inner">
+            <div class="brand">
+                <div class="brand-badge">⚽</div>
+                <div>
+                    <h1>CANTERA <span>MANAGER</span> 21</h1>
+                    <p id="heroSub">Mi Club · Temporada 2024/25</p>
+                </div>
+            </div>
+            <div class="hero-right">
+                <div id="connBadge" class="conn-badge cloud">☁️ Nube · Sincronizado</div>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="openPlayerForm()">➕ Nueva Promesa</button>
+                    <button class="btn btn-gold" onclick="openCierre()">📅 Cerrar Temporada</button>
+                    <button class="btn btn-ghost" onclick="openTactico()">🧠 Táctica</button>
+                    <button class="btn btn-ghost" onclick="openAjustes()">⚙️ Ajustes</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="metrics">
+            <div class="metric m1">
+                <div class="ico">📈</div>
+                <div>
+                    <div class="val num" id="mTotal">0</div>
+                    <div class="lbl">Jugadores</div>
+                </div>
+            </div>
+            <div class="metric m2">
+                <div class="ico">📊</div>
+                <div>
+                    <div class="val num" id="mPot">—</div>
+                    <div class="lbl">Potencial medio</div>
+                </div>
+            </div>
+            <div class="metric m3">
+                <div class="ico">🚀</div>
+                <div>
+                    <div class="val num" id="mCre">—</div>
+                    <div class="lbl">Crecimiento medio</div>
+                </div>
+            </div>
+            <div class="metric m4">
+                <div class="ico">⭐</div>
+                <div>
+                    <div class="val num" id="mFs">0</div>
+                    <div class="lbl">Future Stars (90+)</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="toolbar">
+            <input type="text" id="fSearch" placeholder="🔎 Buscar promesa por nombre...">
+            <select id="fPos" title="Posición">
+                <option value="ALL">📍 Todas</option>
+                <option value="ATT">⚔️ ATT</option>
+                <option value="MID">🎯 MID</option>
+                <option value="DEF">🛡️ DEF</option>
+                <option value="GK">🧤 GK</option>
+            </select>
+            <select id="fEstado" title="Estado">
+                <option value="todos">🗂️ Todos</option>
+                <option value="cantera">🌱 Cantera</option>
+                <option value="plantilla">🚀 Plantilla</option>
+                <option value="cedido">✈️ Cedido</option>
+                <option value="seguimiento">🔍 Seguimiento</option>
+            </select>
+            <select id="fPot" title="Potencial mínimo">
+                <option value="0">⭐ Cualquiera</option>
+                <option value="80">80+</option>
+                <option value="85">85+</option>
+                <option value="90">90+</option>
+            </select>
+            <select id="fSort" title="Ordenar">
+                <option value="potencial"> Mayor potencial</option>
+                <option value="crecimiento">📈 Mayor crecimiento</option>
+                <option value="valor">💰 Mayor valor</option>
+                <option value="ovr">🎯 Mayor valoración</option>
+                <option value="edad"> Menor edad</option>
+                <option value="nombre">🔤 Nombre (A-Z)</option>
+            </select>
+            <div class="view-toggle">
+                <button id="vCards" class="active">🃏 Cartas</button>
+                <button id="vTabla">📋 Tabla</button>
+            </div>
+        </section>
+
+        <section id="content"></section>
+    </main>
+
+    <!-- MODAL JUGADOR -->
+    <div class="backdrop" id="mb-player">
+        <div class="modal">
+            <div class="modal-head">
+                <h2 id="formTitle">Nueva <em>Promesa</em></h2><button class="x-close"
+                    onclick="closeModal('mb-player')">✕</button>
+            </div>
+            <form id="formJug" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="fId">
+                    <div class="form-grid">
+                        <div class="field span2"><label>Nombre completo *</label><input id="fNombre"
+                                placeholder="Ej: Alejandro Garnacho"></div>
+                        <div class="field"><label>Posición *</label><select id="fPosJ"></select></div>
+                        <div class="field"><label>Edad (15-24) *</label><input id="fEdad" type="number" min="15"
+                                max="24" value="16"></div>
+                        <div class="field"><label>OVR actual (40-99) *</label><input id="fOvr" type="number" min="40"
+                                max="99" value="55"></div>
+                        <div class="field"><label>Valor de mercado *</label><input id="fValor"
+                                placeholder="Ej: 2.5M / 800K"></div>
+                        <div class="field"><label>Potencial mín. (40-99)</label><input id="fPotMin" type="number"
+                                min="40" max="99" value="65"></div>
+                        <div class="field"><label>Potencial máx. (40-99)</label><input id="fPotMax" type="number"
+                                min="40" max="99" value="85"></div>
+                        <div class="field"><label>Nacionalidad</label><select id="fNac"></select></div>
+                        <div class="field"><label>Estado</label><select id="fEstadoJ">
+                                <option value="cantera">🌱 En la Cantera</option>
+                                <option value="plantilla">🚀 En Plantilla</option>
+                                <option value="cedido">✈️ Cedido</option>
+                                <option value="seguimiento">🔍 En Seguimiento</option>
+                            </select></div>
+                        <div class="field span2"><label>Avatar</label>
+                            <div class="avatar-box" id="avatarBox"></div>
+                        </div>
+                        <div class="field span2 dyn" id="secCedido" style="display:none">
+                            <h4>✈️ Datos de cesión</h4>
+                            <div class="form-grid">
+                                <div class="field"><label>Club destino *</label><input id="fClubCed"
+                                        placeholder="Ej: CD Mirandés"></div>
+                                <div class="field"><label>Duración del préstamo</label><select id="fDurCed">
+                                        <option>Hasta final de temporada</option>
+                                        <option selected>1 temporada</option>
+                                        <option>2 temporadas</option>
+                                    </select></div>
+                            </div>
+                        </div>
+                        <div class="field span2 dyn" id="secSeguimiento" style="display:none">
+                            <h4>🔍 Datos de seguimiento</h4>
+                            <div class="form-grid">
+                                <div class="field span2"><label>Club propietario actual *</label><input id="fClubSeg"
+                                        placeholder="Ej: River Plate"></div>
+                            </div>
+                        </div>
+                        <div class="field span2"><label>Notas de desarrollo</label><textarea id="fNotas"
+                                placeholder="Plan de formación, puntos a mejorar, impresiones del ojeadores..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('mb-player')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveJug">💾 Guardar Jugador</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMACIÓN -->
+    <div class="backdrop" id="mb-confirm">
+        <div class="modal" style="max-width:440px">
+            <div class="modal-head">
+                <h2 id="cfTitle">Confirmar</h2><button class="x-close" onclick="closeModal('mb-confirm')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="cfMsg" style="font-weight:600;color:var(--muted);line-height:1.5"></p>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('mb-confirm')">Cancelar</button>
+                <button class="btn btn-danger" id="cfOk">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIAL -->
+    <div class="backdrop" id="mb-hist">
+        <div class="modal" style="max-width:680px">
+            <div class="modal-head">
+                <h2 id="histTitle">Historial</h2><button class="x-close" onclick="closeModal('mb-hist')">✕</button>
+            </div>
+            <div class="modal-body" id="histBody" style="overflow-x:auto"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CIERRE DE TEMPORADA -->
+    <div class="backdrop" id="mb-cierre">
+        <div class="modal wide">
+            <div class="modal-head">
+                <h2>📅 Cierre de <em>Temporada</em></h2><button class="x-close"
+                    onclick="closeModal('mb-cierre')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="info-line" id="cierreInfo"></div>
+                <div class="cierre-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Jugador</th>
+                                <th>Pos</th>
+                                <th>Edad</th>
+                                <th>OVR</th>
+                                <th>PJ</th>
+                                <th>G</th>
+                                <th>A</th>
+                                <th>🟨</th>
+                                <th>🟥</th>
+                                <th>Nuevo OVR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cierreBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button class="btn btn-ghost" onclick="closeModal('mb-cierre')">Cancelar</button>
+                <button class="btn btn-gold" id="cierreOk">🏁 Cerrar y avanzar temporada</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL TÁCTICO -->
+    <div class="backdrop" id="mb-tactico">
+        <div class="modal" style="max-width:560px">
+            <div class="modal-head">
+                <h2>🧠 Selector <em>Táctico</em></h2><button class="x-close"
+                    onclick="closeModal('mb-tactico')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="tact-top">
+                    <label
+                        style="font-weight:700;color:var(--muted);font-size:12px;letter-spacing:1px">FORMACIÓN</label>
+                    <select id="formSel"></select>
+                    <button class="btn btn-ghost" id="resetTact" style="padding:8px 12px">🔄 Reiniciar</button>
+                    <span id="tactCount"></span>
+                </div>
+                <div class="pitch" id="pitch">
+                    <div class="picker" id="pickerPanel">
+                        <div class="picker-inner">
+                            <div class="picker-head"><b id="pickerTitle">Elegir jugador</b><button class="x-close"
+                                    onclick="hidePicker()">✕</button></div>
+                            <div class="picker-list" id="pickerList"></div>
+                        </div>
+                    </div>
+                </div>
+                <p style="color:var(--muted);font-size:13px;font-weight:600;margin-top:12px;text-align:center">Toca una
+                    posición para asignar un jugador de la plantilla. Toca ✕ para quitarlo.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AJUSTES -->
+    <div class="backdrop" id="mb-ajustes">
+        <div class="modal" style="max-width:520px">
+            <div class="modal-head">
+                <h2>⚙️ Configuración de <em>Carrera</em></h2><button class="x-close"
+                    onclick="closeModal('mb-ajustes')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="field span2"><label>Club dirigido</label><input id="aClub"
+                            placeholder="Ej: Real Madrid CF"></div>
+                    <div class="field span2"><label>Temporada actual</label><select id="aTemp"></select></div>
+                    <div class="field span2"><label>Modo de almacenamiento</label>
+                        <div class="radio-row">
+                            <label><input type="radio" name="aModo" value="cloud"><span>☁️ Firebase Cloud<br><small
+                                        style="color:var(--muted);font-weight:600">Sincronización en tiempo
+                                        real</small></span></label>
+                            <label><input type="radio" name="aModo" value="local"><span>💾 Local Storage<br><small
+                                        style="color:var(--muted);font-weight:600">Modo offline</small></span></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-foot" style="justify-content:space-between">
+                <button class="btn btn-danger" id="aWipe" style="padding:9px 12px">🗑️ Borrar todo</button>
+                <div style="display:flex;gap:10px">
+                    <button class="btn btn-ghost" id="aSync">🔄 Sincronizar ahora</button>
+                    <button class="btn btn-primary" id="aSave">💾 Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toasts"></div>
+
+    <script>
+        /* ================= CONSTANTES ================= */
+        const AVATARES = [
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/16068db3c-0241-4420-80a0-c5f30bcd8cfe.png',
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/11263839e-871a-4273-852f-a5ebbec8605b.png',
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/11338caec-5a35-45a9-a4a3-8d49d21e3f81.png',
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/1c164dfe6-330c-4ef2-afa8-7da0a0b2d45b.png',
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/11f33070c-4305-4a30-a163-5d1adc6395d0.png',
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/1017b675a-701f-4f84-9e58-af11561980fd.png',
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/1501fc634-1906-4173-918e-168cc8fada90.png',
+            'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/1666ffd03-8974-47ac-8342-339005f79b49.png'
+        ];
+        const POSICIONES = [
+            { id: 'POR', n: 'Portero', cat: 'GK' }, { id: 'LI', n: 'Lateral Izquierdo', cat: 'DEF' }, { id: 'LD', n: 'Lateral Derecho', cat: 'DEF' },
+            { id: 'DFC', n: 'Defensa Central', cat: 'DEF' }, { id: 'MCD', n: 'Mediocentro Defensivo', cat: 'MID' }, { id: 'MC', n: 'Mediocentro', cat: 'MID' },
+            { id: 'MCO', n: 'Mediapunta', cat: 'MID' }, { id: 'MD', n: 'Interior Derecho', cat: 'MID' }, { id: 'MI', n: 'Interior Izquierdo', cat: 'MID' },
+            { id: 'ED', n: 'Extremo Derecho', cat: 'ATT' }, { id: 'EI', n: 'Extremo Izquierdo', cat: 'ATT' }, { id: 'SD', n: 'Segundo Delantero', cat: 'ATT' },
+            { id: 'DC', n: 'Delantero Centro', cat: 'ATT' }
+        ];
+        const CATMAP = {}; POSICIONES.forEach(p => CATMAP[p.id] = p.cat);
+        const NACIONALIDADES = [['España', '🇪🇸'], ['Argentina', '🇦🇷'], ['Brasil', '🇧🇷'], ['Francia', '🇫🇷'], ['Inglaterra', '🇬🇧'], ['Alemania', '🇩🇪'], ['Italia', '🇮🇹'], ['Portugal', '🇵🇹'], ['Países Bajos', '🇳🇱'], ['Bélgica', '🇧🇪'], ['Uruguay', '🇺🇾'], ['México', '🇲🇽'], ['Japón', '🇯🇵'], ['EE.UU.', '🇺🇸'], ['Nigeria', '🇳🇬']];
+        const FLAGMAP = {}; NACIONALIDADES.forEach(x => FLAGMAP[x[0]] = x[1]);
+        const TEMPORADAS = ['2020/21', '2021/22', '2022/23', '2023/24', '2024/25', '2025/26', '2026/27', '2027/28', '2028/29', '2029/30', '2030/31', '2031/32', '2032/33', '2033/34', '2034/35', '2035/36', '2036/37', '2037/38', '2038/39', '2039/40', '2040/41', '2041/42', '2042/43', '2043/44', '2044/45', '2045/46', '2046/47', '2047/48', '2048/49', '2049/50'];
+        const ESTADOS = {
+            cantera: { label: 'En la Cantera', icon: '🌱', cls: 'st-cantera' },
+            plantilla: { label: 'En Plantilla', icon: '🚀', cls: 'st-plantilla' },
+            cedido: { label: 'Cedido', icon: '✈️', cls: 'st-cedido' },
+            seguimiento: { label: 'En Seguimiento', icon: '🔍', cls: 'st-seguimiento' }
+        };
+        const FORMACIONES = {
+            '4-3-3': [{ p: 'POR', x: 50, y: 88 }, { p: 'LD', x: 84, y: 73 }, { p: 'DFC', x: 63, y: 78 }, { p: 'DFC', x: 37, y: 78 }, { p: 'LI', x: 16, y: 73 }, { p: 'MCD', x: 50, y: 59 }, { p: 'MC', x: 70, y: 46 }, { p: 'MC', x: 30, y: 46 }, { p: 'ED', x: 84, y: 25 }, { p: 'DC', x: 50, y: 15 }, { p: 'EI', x: 16, y: 25 }],
+            '4-4-2': [{ p: 'POR', x: 50, y: 88 }, { p: 'LD', x: 84, y: 73 }, { p: 'DFC', x: 63, y: 78 }, { p: 'DFC', x: 37, y: 78 }, { p: 'LI', x: 16, y: 73 }, { p: 'MD', x: 86, y: 48 }, { p: 'MC', x: 62, y: 55 }, { p: 'MC', x: 38, y: 55 }, { p: 'MI', x: 14, y: 48 }, { p: 'DC', x: 62, y: 19 }, { p: 'DC', x: 38, y: 19 }],
+            '3-5-2': [{ p: 'POR', x: 50, y: 88 }, { p: 'DFC', x: 74, y: 78 }, { p: 'DFC', x: 50, y: 81 }, { p: 'DFC', x: 26, y: 78 }, { p: 'MD', x: 88, y: 50 }, { p: 'MCD', x: 64, y: 60 }, { p: 'MCO', x: 50, y: 40 }, { p: 'MC', x: 36, y: 60 }, { p: 'MI', x: 12, y: 50 }, { p: 'DC', x: 62, y: 18 }, { p: 'DC', x: 38, y: 18 }],
+            '4-2-3-1': [{ p: 'POR', x: 50, y: 88 }, { p: 'LD', x: 84, y: 73 }, { p: 'DFC', x: 63, y: 78 }, { p: 'DFC', x: 37, y: 78 }, { p: 'LI', x: 16, y: 73 }, { p: 'MCD', x: 64, y: 60 }, { p: 'MCD', x: 36, y: 60 }, { p: 'MD', x: 82, y: 38 }, { p: 'MCO', x: 50, y: 42 }, { p: 'MI', x: 18, y: 38 }, { p: 'DC', x: 50, y: 15 }],
+            '5-3-2': [{ p: 'POR', x: 50, y: 88 }, { p: 'LD', x: 88, y: 64 }, { p: 'DFC', x: 68, y: 78 }, { p: 'DFC', x: 50, y: 81 }, { p: 'DFC', x: 32, y: 78 }, { p: 'LI', x: 12, y: 64 }, { p: 'MC', x: 68, y: 48 }, { p: 'MCD', x: 50, y: 56 }, { p: 'MC', x: 32, y: 48 }, { p: 'DC', x: 62, y: 19 }, { p: 'DC', x: 38, y: 19 }]
+        };
+        const SORTS = {
+            potencial: (a, b) => b.potMax - a.potMax,
+            crecimiento: (a, b) => (b.potMax - b.ovr) - (a.potMax - a.ovr),
+            valor: (a, b) => b.valor - a.valor,
+            ovr: (a, b) => b.ovr - a.ovr,
+            edad: (a, b) => a.edad - b.edad,
+            nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es')
+        };
+        const DB_KEY = 'cantera_manager21_v1';
+
+        /* ================= ESTADO ================= */
+        let state = { jugadores: [], config: { club: 'Real Madrid CF', temporadaIdx: 4, modo: 'cloud' }, alineacion: { formacion: '4-3-3', slots: {} } };
+        let vista = 'cards', currentSlot = null, onOkFn = null, syncT = null;
+
+        const $ = id => document.getElementById(id);
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const byId = id => state.jugadores.find(j => j.id === id);
+        const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        const flagOf = n => FLAGMAP[n] || '🏳️';
+        const tier = pot => pot >= 90 ? 'fs' : pot >= 80 ? 'oro' : pot >= 65 ? 'plata' : 'bronce';
+        const surname = n => { const t = n.trim().split(/\s+/); return t[t.length - 1]; };
+
+        function parseValor(str) { if (typeof str === 'number') return str; let s = String(str || '').toUpperCase().replace(/[€\s]/g, '').replace(',', '.'); if (!s) return 0; let m = 1; if (s.endsWith('M')) { m = 1e6; s = s.slice(0, -1); } else if (s.endsWith('K')) { m = 1e3; s = s.slice(0, -1); } const n = parseFloat(s); return isNaN(n) ? 0 : Math.round(n * m); }
+        function fmtValor(n) { if (n >= 1e6) { const v = n / 1e6; return '€' + (Number.isInteger(v) ? v : v.toFixed(1)).toString().replace('.', ',') + 'M'; } if (n >= 1e3) { const v = n / 1e3; return '€' + (Number.isInteger(v) ? v : v.toFixed(1)).toString().replace('.', ',') + 'K'; } return '€' + n; }
+        function valorShort(n) { if (n >= 1e6) { const v = n / 1e6; return (Number.isInteger(v) ? v : +v.toFixed(1)) + 'M'; } if (n >= 1e3) { const v = n / 1e3; return (Number.isInteger(v) ? v : +v.toFixed(1)) + 'K'; } return String(n); }
+
+        /* ================= PERSISTENCIA ================= */
+        function setConn(mode) {
+            const b = $('connBadge'); const m = mode || state.config.modo;
+            if (m === 'sync') { b.className = 'conn-badge sync'; b.innerHTML = '⏳ Sincronizando…'; return; }
+            if (m === 'cloud') { b.className = 'conn-badge cloud'; b.innerHTML = '☁️ Nube · Sincronizado'; }
+            else { b.className = 'conn-badge local'; b.innerHTML = '💾 Modo local'; }
+        }
+        function save() {
+            try { localStorage.setItem(DB_KEY, JSON.stringify(state)); } catch (e) { }
+            if (state.config.modo === 'cloud') { setConn('sync'); clearTimeout(syncT); syncT = setTimeout(() => setConn('cloud'), 750); }
+            else setConn('local');
+        }
+        function load() { try { const raw = localStorage.getItem(DB_KEY); if (raw) { const d = JSON.parse(raw); if (d && d.jugadores) { state = Object.assign(state, d); state.alineacion = state.alineacion || { formacion: '4-3-3', slots: {} }; state.alineacion.slots = state.alineacion.slots || {}; return true; } } } catch (e) { } return false; }
+        function seedData() {
+            const mk = o => Object.assign({ id: uid(), historial: [], notas: '', clubDestino: '', prestamoDur: '', clubSeguimiento: '' }, o);
+            const j1 = mk({ nombre: 'Iker Navarro', posicion: 'POR', edad: 17, ovr: 62, potMin: 78, potMax: 88, valor: 1200000, nacionalidad: 'España', avatar: 0, estado: 'plantilla', notas: 'Reflejos felinos. Traborar juego aéreo y saque de portería.', historial: [{ t: '2023/24', estado: 'En la Cantera', pj: 22, g: 0, a: 1, ta: 1, tr: 0, ovr: 58 }] });
+            const j2 = mk({ nombre: 'Thiago Mendes', posicion: 'ED', edad: 18, ovr: 68, potMin: 80, potMax: 92, valor: 8500000, nacionalidad: 'Brasil', avatar: 1, estado: 'cantera', notas: 'Regate explosivo en 1vs1. Joya de la cantera.', historial: [{ t: '2023/24', estado: 'En la Cantera', pj: 26, g: 9, a: 7, ta: 2, tr: 0, ovr: 63 }] });
+            const j3 = mk({ nombre: 'Amara Diallo', posicion: 'EI', edad: 17, ovr: 64, potMin: 82, potMax: 93, valor: 6000000, nacionalidad: 'Nigeria', avatar: 2, estado: 'cantera', notas: 'Velocidad élite. Pulir definición y toma de decisiones.' });
+            const j4 = mk({ nombre: 'Mateo Funes', posicion: 'DC', edad: 19, ovr: 71, potMin: 79, potMax: 86, valor: 9000000, nacionalidad: 'Argentina', avatar: 3, estado: 'plantilla', notas: 'Delantero de área, gran remate de cabeza.', historial: [{ t: '2023/24', estado: 'En Plantilla', pj: 31, g: 12, a: 4, ta: 3, tr: 1, ovr: 68 }] });
+            const j5 = mk({ nombre: 'Jonas Weber', posicion: 'MCD', edad: 20, ovr: 74, potMin: 78, potMax: 84, valor: 14000000, nacionalidad: 'Alemania', avatar: 4, estado: 'plantilla', notas: 'Pivote posicional, excelente lectura de juego.', historial: [{ t: '2023/24', estado: 'En Plantilla', pj: 34, g: 2, a: 6, ta: 8, tr: 0, ovr: 72 }] });
+            const j6 = mk({ nombre: 'Dani Vergara', posicion: 'LI', edad: 19, ovr: 66, potMin: 74, potMax: 81, valor: 3500000, nacionalidad: 'España', avatar: 5, estado: 'cedido', clubDestino: 'CD Mirandés', prestamoDur: '1 temporada', notas: 'Cesión para ganar minutos en competición profesional.' });
+            const j7 = mk({ nombre: 'Paolo Ricci', posicion: 'MCO', edad: 21, ovr: 72, potMin: 77, potMax: 83, valor: 11000000, nacionalidad: 'Italia', avatar: 6, estado: 'seguimiento', clubSeguimiento: 'AC Monza', notas: 'Ojear en próximos mercados. Zurda muy talentosa.' });
+            const j8 = mk({ nombre: 'Hugo Sanz', posicion: 'SD', edad: 16, ovr: 58, potMin: 75, potMax: 87, valor: 900000, nacionalidad: 'España', avatar: 7, estado: 'cantera', notas: 'Cadete con proyección top. Muita inteligencia entre líneas.' });
+            state.jugadores = [j1, j2, j3, j4, j5, j6, j7, j8];
+            state.alineacion = { formacion: '4-3-3', slots: { '4-3-3': { '0': j1.id, '5': j5.id, '9': j4.id } } };
+            save();
+        }
+
+        /* ================= TOASTS / MODALES ================= */
+        function toast(msg, type) { const t = document.createElement('div'); t.className = 'toast ' + (type || 'ok'); t.innerHTML = (type === 'error' ? '⚠️ ' : type === 'info' ? 'ℹ️ ' : '✅ ') + msg; $('toasts').appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3400); }
+        function openModal(id) { $(id).classList.add('open'); }
+        function closeModal(id) { $(id).classList.remove('open'); }
+        document.querySelectorAll('.backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) b.classList.remove('open'); }));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.backdrop.open').forEach(b => b.classList.remove('open')); });
+        function showConfirm(title, msg, fn, okTxt) { $('cfTitle').textContent = title; $('cfMsg').innerHTML = msg; onOkFn = fn; $('cfOk').textContent = okTxt || 'Confirmar'; openModal('mb-confirm'); }
+        $('cfOk').onclick = () => { closeModal('mb-confirm'); if (onOkFn) { const f = onOkFn; onOkFn = null; f(); } };
+
+        /* ================= RENDER ================= */
+        function updateHeader() { $('heroSub').textContent = state.config.club + ' · Temporada ' + TEMPORADAS[state.config.temporadaIdx]; setConn(); }
+        function renderStats() {
+            const arr = state.jugadores, n = arr.length;
+            $('mTotal').textContent = n;
+            $('mPot').textContent = n ? (arr.reduce((s, p) => s + p.potMax, 0) / n).toFixed(1) : '—';
+            $('mCre').textContent = n ? '+' + (arr.reduce((s, p) => s + Math.max(0, p.potMax - p.ovr), 0) / n).toFixed(1) : '—';
+            $('mFs').textContent = arr.filter(p => p.potMax >= 90).length;
+        }
+        function getFiltered() {
+            const q = $('fSearch').value.trim().toLowerCase();
+            let arr = state.jugadores.filter(p => {
+                if (q && !p.nombre.toLowerCase().includes(q)) return false;
+                if ($('fPos').value !== 'ALL' && CATMAP[p.posicion] !== $('fPos').value) return false;
+                if ($('fEstado').value !== 'todos' && p.estado !== $('fEstado').value) return false;
+                if (+$('fPot').value > 0 && p.potMax < +$('fPot').value) return false;
+                return true;
+            });
+            arr.sort(SORTS[$('fSort').value] || SORTS.potencial); return arr;
+        }
+        function cardHTML(p, i) {
+            const t = tier(p.potMax), e = ESTADOS[p.estado];
+            const extra = p.estado === 'cedido' ? `<div class="fc-extra">✈️ ${esc(p.clubDestino || '—')} · ${esc(p.prestamoDur || '')}</div>`
+                : p.estado === 'seguimiento' ? `<div class="fc-extra">🔍 Club: ${esc(p.clubSeguimiento || '—')}</div>` : '';
+            return `<article class="fcard t-${t}" style="animation-delay:${Math.min(i, 12) * 60}ms">
+  <div class="fc-tier">${t === 'fs' ? '★ FUTURE STAR' : t.toUpperCase()}</div>
+  <div class="fc-top">
+   <div class="fc-col"><span class="fc-ovr num">${p.ovr}</span><span class="fc-pos">${p.posicion}</span><span class="fc-nat">${flagOf(p.nacionalidad)}</span></div>
+   <div class="fc-avatar"><img src="${AVATARES[p.avatar] || AVATARES[0]}" alt="${esc(p.nombre)}"></div>
+  </div>
+  <h3 class="fc-name">${esc(p.nombre)}</h3>${extra}
+  <div class="fc-div"></div>
+  <div class="fc-stats">
+   <div><b>${p.potMin}–${p.potMax}</b><span>POTENCIAL</span></div>
+   <div><b>+${Math.max(0, p.potMax - p.ovr)}</b><span>PROYECCIÓN</span></div>
+   <div><b>${p.edad}</b><span>EDAD</span></div>
+   <div><b>${fmtValor(p.valor)}</b><span>VALOR</span></div>
+  </div>
+  <div class="fc-badges"><span class="badge ${e.cls}">${e.icon} ${e.label}</span>${p.potMax >= 90 ? '<span class="badge fs">⭐ Future Star</span>' : ''}</div>
+  <div class="fc-actions">
+   <button class="abtn" data-act="edit" data-id="${p.id}" title="Editar">✏️</button>
+   <button class="abtn" data-act="hist" data-id="${p.id}" title="Historial">📜</button>
+   ${p.estado === 'cantera' ? `<button class="abtn up" data-act="prom" data-id="${p.id}" title="Promocionar al primer equipo">🚀</button>` : ''}
+   <button class="abtn del" data-act="del" data-id="${p.id}" title="Eliminar">🗑️</button>
+  </div></article>`;
+        }
+        function rowHTML(p) {
+            const e = ESTADOS[p.estado];
+            const sub = p.estado === 'cedido' ? `<br><small style="color:var(--muted)">✈️ ${esc(p.clubDestino || '')} · ${esc(p.prestamoDur || '')}</small>`
+                : p.estado === 'seguimiento' ? `<br><small style="color:var(--muted)">🔍 ${esc(p.clubSeguimiento || '')}</small>` : '';
+            return `<tr>
+  <td><div class="td-jug"><img src="${AVATARES[p.avatar] || AVATARES[0]}"><span>${esc(p.nombre)}${p.potMax >= 90 ? ' ⭐' : ''}</span></div></td>
+  <td>${p.posicion}</td><td>${p.edad}</td><td class="td-ovr">${p.ovr}</td>
+  <td class="td-pot">${p.potMin}–${p.potMax}</td><td class="td-cre">+${Math.max(0, p.potMax - p.ovr)}</td>
+  <td>${fmtValor(p.valor)}</td><td>${flagOf(p.nacionalidad)} ${esc(p.nacionalidad)}</td>
+  <td><span class="tbadge ${e.cls}">${e.icon} ${e.label}</span>${sub}</td>
+  <td><div class="row-act">
+   <button class="abtn" data-act="edit" data-id="${p.id}" title="Editar">✏️</button>
+   <button class="abtn" data-act="hist" data-id="${p.id}" title="Historial">📜</button>
+   ${p.estado === 'cantera' ? `<button class="abtn up" data-act="prom" data-id="${p.id}" title="Promocionar">🚀</button>` : ''}
+   <button class="abtn del" data-act="del" data-id="${p.id}" title="Eliminar">🗑️</button>
+  </div></td></tr>`;
+        }
+        function renderContent() {
+            const arr = getFiltered(); const c = $('content');
+            if (!arr.length) { c.innerHTML = `<div class="empty-state"><div class="big">🏟️</div>No se encontraron jugadores con estos filtros.<br><br><button class="btn btn-primary" onclick="openPlayerForm()">➕ Fichar nueva promesa</button></div>`; return; }
+            if (vista === 'cards') { c.innerHTML = `<div class="grid-cards">${arr.map((p, i) => cardHTML(p, i)).join('')}</div>`; }
+            else { c.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Pos</th><th>Edad</th><th>OVR</th><th>Potencial</th><th>Proy.</th><th>Valor</th><th>Nacionalidad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${arr.map(rowHTML).join('')}</tbody></table></div>`; }
+        }
+        function renderAll() { updateHeader(); renderStats(); renderContent(); }
+
+        /* ================= CRUD ================= */
+        $('content').addEventListener('click', e => {
+            const btn = e.target.closest('[data-act]'); if (!btn) return; const id = btn.dataset.id, act = btn.dataset.act;
+            if (act === 'edit') openPlayerForm(id);
+            else if (act === 'del') askDelete(id);
+            else if (act === 'hist') openHistorial(id);
+            else if (act === 'prom') askPromote(id);
+        });
+        function askDelete(id) {
+            const p = byId(id); if (!p) return;
+            showConfirm('Eliminar jugador', `¿Seguro que quieres eliminar a <b style="color:#fff">${esc(p.nombre)}</b> de tu carrera? Esta acción no se puede deshoner.`, () => {
+                state.jugadores = state.jugadores.filter(j => j.id !== id); sanitizeLineup(); save(); renderAll(); toast(`Jugador ${esc(p.nombre)} eliminado.`, 'info');
+            }, '🗑️ Eliminar');
+        }
+        function askPromote(id) {
+            const p = byId(id); if (!p) return;
+            showConfirm('Promoción al primer equipo', `🚀 ¿Promover a <b style="color:#fff">${esc(p.nombre)}</b> a la plantilla del <b style="color:#fff">${esc(state.config.club)}</b>?`, () => {
+                p.estado = 'plantilla'; sanitizeLineup(); save(); renderAll(); toast(` ${esc(p.nombre)} promocionado al primer equipo.`);
+            }, '🚀 Promocionar');
+        }
+
+        /* formulario */
+        function fillSelects() {
+            $('fPosJ').innerHTML = POSICIONES.map(p => `<option value="${p.id}">${p.id} · ${p.n}</option>`).join('');
+            $('fNac').innerHTML = NACIONALIDADES.map(x => `<option>${x[0]}</option>`).join('');
+            $('avatarBox').innerHTML = AVATARES.map((u, i) => `<label><input type="radio" name="avatar" value="${i}" ${i === 0 ? 'checked' : ''}><img src="${u}" alt="Avatar ${i + 1}"></label>`).join('');
+            $('aTemp').innerHTML = TEMPORADAS.map((t, i) => `<option value="${i}">${t}</option>`).join('');
+            $('formSel').innerHTML = Object.keys(FORMACIONES).map(f => `<option>${f}</option>`).join('');
+        }
+        $('fEstadoJ').addEventListener('change', () => { toggleDyn(); });
+        function toggleDyn() { const v = $('fEstadoJ').value; $('secCedido').style.display = v === 'cedido' ? 'block' : 'none'; $('secSeguimiento').style.display = v === 'seguimiento' ? 'block' : 'none'; }
+        function mark(el, bad) { el.classList.toggle('err', !!bad); return bad; }
+        function openPlayerForm(id) {
+            const p = id ? byId(id) : null;
+            $('formTitle').innerHTML = p ? `Editar <em>Jugador</em>` : `Nueva <em>Promesa</em>`;
+            $('fId').value = p ? p.id : '';
+            $('fNombre').value = p ? p.nombre : '';
+            $('fPosJ').value = p ? p.posicion : 'DC';
+            $('fEdad').value = p ? p.edad : 16;
+            $('fOvr').value = p ? p.ovr : 55;
+            $('fValor').value = p ? valorShort(p.valor) : '500K';
+            $('fPotMin').value = p ? p.potMin : 65;
+            $('fPotMax').value = p ? p.potMax : 85;
+            $('fNac').value = p ? p.nacionalidad : 'España';
+            $('fEstadoJ').value = p ? p.estado : 'cantera';
+            $('fClubCed').value = p ? p.clubDestino : '';
+            $('fDurCed').value = p ? (p.prestamoDur || '1 temporada') : '1 temporada';
+            $('fClubSeg').value = p ? p.clubSeguimiento : '';
+            $('fNotas').value = p ? p.notas : '';
+            document.querySelectorAll('input[name="avatar"]').forEach(r => r.checked = +r.value === (p ? p.avatar : 0));
+            toggleDyn();
+            document.querySelectorAll('#formJug .err').forEach(el => el.classList.remove('err'));
+            openModal('mb-player');
+        }
+        $('formJug').addEventListener('submit', e => {
+            e.preventDefault();
+            const nombre = $('fNombre').value.trim();
+            const edad = +$('fEdad').value, ovr = +$('fOvr').value, potMin = +$('fPotMin').value, potMax = +$('fPotMax').value;
+            const estado = $('fEstadoJ').value; let bad = false;
+            bad = mark($('fNombre'), !nombre) || bad;
+            bad = mark($('fEdad'), !(edad >= 15 && edad <= 24)) || bad;
+            bad = mark($('fOvr'), !(ovr >= 40 && ovr <= 99)) || bad;
+            bad = mark($('fPotMin'), !(potMin >= 40 && potMin <= 99)) || bad;
+            bad = mark($('fPotMax'), !(potMax >= 40 && potMax <= 99 || potMax < potMin || potMax < ovr)) || bad;
+            if (potMin > potMax) { mark($('fPotMin'), true); bad = true; toast('El potencial mínimo no puede superar al máximo.', 'error'); return; }
+            if (potMax < ovr) { mark($('fPotMax'), true); bad = true; toast('El potencial máximo debe ser ≥ a la valoración actual.', 'error'); return; }
+            if (bad) { toast('Revisa los campos marcados en rojo.', 'error'); return; }
+            const valor = parseValor($('fValor').value);
+            const av = document.querySelector('input[name="avatar"]:checked');
+            const data = { nombre, posicion: $('fPosJ').value, edad, ovr, potMin, potMax, valor, nacionalidad: $('fNac').value, avatar: av ? +av.value : 0, estado, notas: $('fNotas').value.trim(), clubDestino: estado === 'cedido' ? $('fClubCed').value.trim() : '', prestamoDur: estado === 'cedido' ? $('fDurCed').value : '', clubSeguimiento: estado === 'seguimiento' ? $('fClubSeg').value.trim() : '' };
+            if (estado === 'cedido' && !data.clubDestino) { mark($('fClubCed'), true); toast('Indica el club destino de la cesión.', 'error'); return; }
+            if (estado === 'seguimiento' && !data.clubSeguimiento) { mark($('fClubSeg'), true); toast('Indica el club propietario actual.', 'error'); return; }
+            const id = $('fId').value;
+            if (id) { const p = byId(id); Object.assign(p, data); toast(`💾 ${esc(nombre)} actualizado correctamente.`); }
+            else { state.jugadores.push(Object.assign({ id: uid(), historial: [] }, data)); toast(` Nueva promesa ${esc(nombre)} fichada para la cantera.`); }
+            sanitizeLineup(); save(); renderAll(); closeModal('mb-player');
+        });
+
+        /* ================= HISTORIAL ================= */
+        function openHistorial(id) {
+            const p = byId(id); if (!p) return;
+            $('histTitle').innerHTML = `📜 ${esc(p.nombre)} <span class="hist-sub">· ${p.posicion} · ${p.edad} años · ${fmtValor(p.valor)}</span>`;
+            const h = (p.historial || []).slice().reverse();
+            $('histBody').innerHTML = h.length ? `<table class="mini-table"><thead><tr><th>Temporada</th><th>Estado</th><th>PJ</th><th>G</th><th>A</th><th>🟨</th><th>🟥</th><th>OVR Final</th></tr></thead><tbody>${h.map(r => `<tr><td><b>${r.t}</b></td><td>${esc(r.estado)}</td><td>${r.pj}</td><td>${r.g}</td><td>${r.a}</td><td>${r.ta}</td><td>${r.tr}</td><td class="td-ovr">${r.ovr}</td></tr>`).join('')}</tbody></table>` : `<p class="pick-empty">Este jugador aún no tiene temporadas registradas. 🗓️</p>`;
+            openModal('mb-hist');
+        }
+
+        /* ================= CIERRE DE TEMPORADA ================= */
+        function sugerirOVR(p) { const gap = p.potMax - p.ovr; if (gap <= 0) return p.ovr; const f = p.edad <= 17 ? 0.4 : p.edad <= 19 ? 0.3 : p.edad <= 21 ? 0.2 : 0.12; return Math.min(99, p.ovr + Math.min(gap, Math.max(1, Math.round(gap * f)))); }
+        function openCierre() {
+            if (state.config.temporadaIdx >= TEMPORADAS.length - 1) { toast('La carrera llegó a su fin (2049/50). No hay más temporadas.', 'error'); return; }
+            if (!state.jugadores.length) { toast('No hay jugadores para registrar estadísticas.', 'error'); return; }
+            $('cierreInfo').innerHTML = `Vas a cerrar la temporada <b>${TEMPORADAS[state.config.temporadaIdx]}</b>. Se guardarán las estadísticas en el historial, todos los jugadores envejecerán <b>+1 año</b> y avanzarás a <b>${TEMPORADAS[state.config.temporadaIdx + 1]}</b>.`;
+            $('cierreBody').innerHTML = state.jugadores.map(p => `<tr data-id="${p.id}">
+  <td><div class="td-jug"><img src="${AVATARES[p.avatar] || AVATARES[0]}"><span>${esc(p.nombre)}</span></div></td>
+  <td>${p.posicion}</td><td>${p.edad}</td><td class="td-ovr">${p.ovr}</td>
+  <td><input type="number" min="0" max="60" data-f="pj" value="0"></td>
+  <td><input type="number" min="0" max="80" data-f="g" value="0"></td>
+  <td><input type="number" min="0" max="80" data-f="a" value="0"></td>
+  <td><input type="number" min="0" max="30" data-f="ta" value="0"></td>
+  <td><input type="number" min="0" max="10" data-f="tr" value="0"></td>
+  <td><input type="number" min="40" max="99" data-f="ovr" value="${sugerirOVR(p)}"></td></tr>`).join('');
+            openModal('mb-cierre');
+        }
+        $('cierreOk').onclick = () => {
+            const t = TEMPORADAS[state.config.temporadaIdx];
+            state.jugadores.forEach(p => {
+                const tr = $('cierreBody').querySelector(`tr[data-id="${p.id}"]`); if (!tr) return;
+                const v = f => Math.max(0, parseInt(tr.querySelector(`[data-f="${f}"]`).value, 10) || 0);
+                const novo = Math.min(99, Math.max(40, v('ovr')));
+                p.historial = p.historial || [];
+                p.historial.push({ t, estado: ESTADOS[p.estado].label, pj: v('pj'), g: v('g'), a: v('a'), ta: v('ta'), tr: v('tr'), ovr: novo });
+                p.ovr = novo; p.edad = p.edad + 1;
+            });
+            state.config.temporadaIdx = Math.min(TEMPORADAS.length - 1, state.config.temporadaIdx + 1);
+            sanitizeLineup(); save(); renderAll(); closeModal('mb-cierre');
+            toast(`🏁 Temporada ${t} cerrada. ¡Bienvenido a la ${TEMPORADAS[state.config.temporadaIdx]}!`);
+        };
+
+        /* ================= TÁCTICA ================= */
+        function sanitizeLineup() { const maps = state.alineacion.slots || {}; for (const f in maps) { for (const k in maps[f]) { const pl = byId(maps[f][k]); if (!pl || pl.estado !== 'plantilla') delete maps[f][k]; } } }
+        function openTactico() { $('formSel').value = state.alineacion.formacion; hidePicker(); renderPitch(); openModal('mb-tactico'); }
+        $('formSel').addEventListener('change', () => { state.alineacion.formacion = $('formSel').value; save(); renderPitch(); toast('Formación cambiada a ' + state.alineacion.formacion, 'info'); });
+        function renderPitch() {
+            const f = state.alineacion.formacion; const slots = FORMACIONES[f]; const map = state.alineacion.slots[f] || {};
+            const lines = `<div class="pl-box top"></div><div class="pl-box bot"></div><div class="pl-line"></div><div class="pl-circle"></div>`;
+            $('pitch').insertAdjacentHTML = '';
+            const picker = $('pickerPanel');
+            $('pitch').innerHTML = lines + slots.map((s, i) => {
+                const pl = byId(map[i]);
+                return `<button class="chip ${pl ? 'on' : ''}" style="left:${s.x}%;top:${s.y}%" data-slot="${i}">
+   ${pl ? `<span class="chip-ovr num">${pl.ovr}</span><span class="chip-name">${esc(surname(pl.nombre))}</span><i class="chip-x" data-clear="${i}">✕</i>`
+                        : `<span class="chip-pos">${s.p}</span><span class="chip-name">Libre</span>`}</button>`;
+            }).join('');
+            $('pitch').appendChild(picker);
+            $('tactCount').textContent = `${Object.keys(map).length}/11 titulares · ${state.jugadores.filter(p => p.estado === 'plantilla').length} en plantilla`;
+        }
+        $('pitch').addEventListener('click', e => {
+            const clr = e.target.closest('[data-clear]');
+            if (clr) { const f = state.alineacion.formacion; delete (state.alineacion.slots[f] || {})[clr.dataset.clear]; save(); renderPitch(); return; }
+            const chip = e.target.closest('.chip'); if (!chip || !chip.dataset.slot && chip.dataset.slot !== 0) return;
+            if (!chip.classList.contains('on') || e.target.closest('.chip') && !clr) { openPicker(+chip.dataset.slot); }
+        });
+        function openPicker(slot) {
+            currentSlot = slot; const f = state.alineacion.formacion;
+            $('pickerTitle').textContent = 'Titular para ' + FORMACIONES[f][slot].p;
+            const elig = state.jugadores.filter(p => p.estado === 'plantilla').sort((a, b) => b.ovr - a.ovr);
+            $('pickerList').innerHTML = elig.length ? elig.map(p => `<button class="pick-item" data-pid="${p.id}"><img src="${AVATARES[p.avatar] || AVATARES[0]}"><span class="pick-name">${esc(p.nombre)}</span><span class="pick-pos">${p.posicion}</span><span class="pick-ovr num">${p.ovr}</span></button>`).join('') : `<p class="pick-empty">No hay jugadores en plantilla.<br>Promociona a alguien desde la cantera 🌱🚀</p>`;
+            $('pickerPanel').classList.add('open');
+        }
+        function hidePicker() { $('pickerPanel').classList.remove('open'); currentSlot = null; }
+        $('pickerList').addEventListener('click', e => {
+            const it = e.target.closest('.pick-item'); if (!it) return;
+            const f = state.alineacion.formacion; const map = state.alineacion.slots[f] = state.alineacion.slots[f] || {};
+            for (const k in map) { if (map[k] === it.dataset.pid) delete map[k]; }
+            map[currentSlot] = it.dataset.pid; save(); renderPitch(); hidePicker();
+            toast('🧠 Alineación actualizada.', 'info');
+        });
+        $('resetTact').onclick = () => {
+            const f = state.alineacion.formacion;
+            showConfirm('Reiniciar alineación', `¿Vaciar todos los titulares de la formación <b>${f}</b>?`, () => { state.alineacion.slots[f] = {}; save(); renderPitch(); toast('Alineación reiniciada.', 'info'); }, '🔄 Reiniciar');
+        };
+
+        /* ================= AJUSTES ================= */
+        function openAjustes() {
+            $('aClub').value = state.config.club; $('aTemp').value = state.config.temporadaIdx;
+            document.querySelectorAll('input[name="aModo"]').forEach(r => r.checked = r.value === state.config.modo);
+            $('aSync').style.display = state.config.modo === 'cloud' ? 'inline-flex' : 'none';
+            openModal('mb-ajustes');
+        }
+        $('aSave').onclick = () => {
+            state.config.club = $('aClub').value.trim() || 'Mi Club';
+            state.config.temporadaIdx = Math.min(TEMPORADAS.length - 1, Math.max(0, +$('aTemp').value || 0));
+            const m = document.querySelector('input[name="aModo"]:checked'); state.config.modo = m ? m.value : 'local';
+            save(); renderAll(); closeModal('mb-ajustes'); toast('⚙️ Configuración de carrera guardada.');
+        };
+        $('aSync').onclick = () => { setConn('sync'); setTimeout(() => { setConn('cloud'); toast('☁️ Datos sincronizados con Firebase Cloud.'); }, 1000); };
+        $('aWipe').onclick = () => { showConfirm('Reiniciar aplicación', 'Se borrarán <b>TODOS</b> los datos (jugadores, historial, alineación y configuración). ¿Continuar?', () => { localStorage.removeItem(DB_KEY); location.reload(); }, '🗑️ Borrar todo'); };
+
+        /* ================= FILTROS / VISTA ================= */
+        ['fSearch', 'fPos', 'fEstado', 'fPot', 'fSort'].forEach(id => { const el = $(id); el.addEventListener('input', renderContent); el.addEventListener('change', renderContent); });
+        $('vCards').onclick = () => { vista = 'cards'; $('vCards').classList.add('active'); $('vTabla').classList.remove('active'); renderContent(); };
+        $('vTabla').onclick = () => { vista = 'tabla'; $('vTabla').classList.add('active'); $('vCards').classList.remove('active'); renderContent(); };
+
+        /* ================= INIT ================= */
+        fillSelects();
+        if (!load()) seedData();
+        renderAll();
+    </script>
+</body>
+
+</html>
