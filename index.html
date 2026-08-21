@@ -137,48 +137,35 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 10px
+            gap: 12px
         }
 
-        .conn-badge {
-            padding: 5px 14px;
+        .auth-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .user-profile-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--line2);
+            padding: 4px 12px 4px 6px;
             border-radius: 999px;
-            font-weight: 700;
             font-size: 13px;
-            letter-spacing: .6px;
-            border: 1px solid
+            font-weight: 600;
+            color: var(--txt);
         }
 
-        .conn-badge.cloud {
-            color: #7ef0c8;
-            border-color: rgba(0, 229, 160, .5);
-            background: rgba(0, 229, 160, .08);
-            animation: pulse 2.6s infinite
-        }
-
-        .conn-badge.local {
-            color: #ffd9a0;
-            border-color: rgba(255, 180, 84, .5);
-            background: rgba(255, 180, 84, .08)
-        }
-
-        .conn-badge.sync {
-            color: #9fd4ff;
-            border-color: rgba(0, 179, 255, .5);
-            background: rgba(0, 179, 255, .1);
-            animation: pulse .9s infinite
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1
-            }
-
-            50% {
-                opacity: .55
-            }
+        .user-profile-chip img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
         }
 
         .hero-actions {
@@ -1467,6 +1454,7 @@
 </head>
 
 <body>
+
     <header>
         <div class="hero-inner">
             <div class="brand">
@@ -1477,7 +1465,7 @@
                 </div>
             </div>
             <div class="hero-right">
-                <div id="connBadge" class="conn-badge cloud">☁️ Nube · Sincronizado</div>
+                <div class="auth-bar" id="authContainer"></div>
                 <div class="hero-actions">
                     <button class="btn btn-primary" onclick="openPlayerForm()">➕ Nueva Promesa</button>
                     <button class="btn btn-gold" onclick="openCierre()">📅 Cerrar Temporada</button>
@@ -1729,23 +1717,14 @@
                     <div class="field span2"><label>Club dirigido</label><input id="aClub"
                             placeholder="Ej: Real Madrid CF"></div>
                     <div class="field span2"><label>Temporada actual</label><select id="aTemp"></select></div>
-                    <div class="field span2"><label>Modo de almacenamiento</label>
-                        <div class="radio-row">
-                            <label><input type="radio" name="aModo" value="cloud"><span>☁️ Firebase Cloud<br><small
-                                        style="color:var(--muted);font-weight:600">Sincronización en tiempo
-                                        real</small></span></label>
-                            <label><input type="radio" name="aModo" value="local"><span>💾 Local Storage<br><small
-                                        style="color:var(--muted);font-weight:600">Modo offline</small></span></label>
-                        </div>
-                    </div>
-                    <div class="field span2" style="border-top:1px solid var(--line);padding-top:14px;margin-top:4px;">
-                        <label style="margin-bottom:8px">📥 / 📤 Gestión de Base de Datos JSON</label>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap">
-                            <button type="button" class="btn btn-ghost" id="btnExport" style="flex:1">📤 Exportar
+                    <div class="field span2"><label>Respaldo de Base de Datos</label>
+                        <div style="display:flex;gap:10px;margin-top:6px;">
+                            <button type="button" class="btn btn-ghost" id="btnExport" style="flex:1;">📥 Exportar
                                 JSON</button>
-                            <button type="button" class="btn btn-ghost" id="btnImport" style="flex:1">📥 Importar
-                                JSON</button>
-                            <input type="file" id="fileImportInput" accept=".json" style="display:none">
+                            <label class="btn btn-ghost"
+                                style="flex:1;text-align:center;cursor:pointer;margin:0;display:grid;place-items:center;">
+                                📤 Importar JSON <input type="file" id="fileImport" accept=".json" style="display:none">
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -1753,7 +1732,7 @@
             <div class="modal-foot" style="justify-content:space-between">
                 <button class="btn btn-danger" id="aWipe" style="padding:9px 12px">🗑️ Borrar todo</button>
                 <div style="display:flex;gap:10px">
-                    <button class="btn btn-ghost" id="aSync">🔄 Sincronizar ahora</button>
+                    <button class="btn btn-ghost" id="aSync">🔄 Sincronizar</button>
                     <button class="btn btn-primary" id="aSave">💾 Guardar</button>
                 </div>
             </div>
@@ -1762,7 +1741,46 @@
 
     <div id="toasts"></div>
 
+    <!-- Firebase SDKs (Modular v10) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCjWFt0gnHbb0mN8HfcUjiSk8V_fS9Dj3o",
+            authDomain: "canteramanager2.firebaseapp.com",
+            databaseURL: "https://canteramanager2-default-rtdb.firebaseio.com",
+            projectId: "canteramanager2",
+            storageBucket: "canteramanager2.firebasestorage.app",
+            messagingSenderId: "249264600517",
+            appId: "1:249264600517:web:30c1f4348484733d9dc7ac"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const database = getDatabase(app);
+        const provider = new GoogleAuthProvider();
+
+        window.firebaseAuth = {
+            auth,
+            database,
+            provider,
+            signInWithPopup,
+            GoogleAuthProvider,
+            signOut,
+            onAuthStateChanged,
+            ref,
+            set,
+            get,
+            child
+        };
+
+        window.dispatchEvent(new Event('firebase-loaded'));
+    </script>
+
     <script>
+        /* ================= CONSTANTES ================= */
         const AVATARES = [
             'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/16068db3c-0241-4420-80a0-c5f30bcd8cfe.png',
             'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/11263839e-871a-4273-852f-a5ebbec8605b.png',
@@ -1781,7 +1799,12 @@
             { id: 'DC', n: 'Delantero Centro', cat: 'ATT' }
         ];
         const CATMAP = {}; POSICIONES.forEach(p => CATMAP[p.id] = p.cat);
-        const NACIONALIDADES = [['España', '🇪🇸'], ['Argentina', '🇦🇷'], ['Brasil', '🇧🇷'], ['Francia', '🇫🇷'], ['Inglaterra', '🇬🇧'], ['Alemania', '🇩🇪'], ['Italia', '🇮🇹'], ['Portugal', '🇵🇹'], ['Países Bajos', '🇳🇱'], ['Bélgica', '🇧🇪'], ['Uruguay', '🇺🇾'], ['México', '🇲🇽'], ['Japón', '🇯🇵'], ['EE.UU.', '🇺🇸'], ['Nigeria', '🇳🇬']];
+        const NACIONALIDADES = [
+            ['España', '🇪🇸'], ['Argentina', '🇦🇷'], ['Brasil', '🇧🇷'], ['Francia', '🇫🇷'], ['Inglaterra', '🇬🇧'],
+            ['Alemania', '🇩🇪'], ['Italia', '🇮🇹'], ['Portugal', '🇵🇹'], ['Países Bajos', '🇳🇱'], ['Bélgica', '🇧🇪'],
+            ['Uruguay', '🇺🇾'], ['México', '🇲🇽'], ['Japón', '🇯🇵'], ['EE.UU.', '🇺🇸'], ['Nigeria', '🇳🇬'],
+            ['Escocia', '🏴󠁧󠁢󠁳󠁣󠁴󠁿'], ['Irlanda', '🇮🇪'], ['Gales', '🏴󠁧󠁢󠁷󠁬󠁳󠁿'], ['Irlanda del Norte', '🇬🇧-nir']
+        ];
         const FLAGMAP = {}; NACIONALIDADES.forEach(x => FLAGMAP[x[0]] = x[1]);
         const TEMPORADAS = ['2020/21', '2021/22', '2022/23', '2023/24', '2024/25', '2025/26', '2026/27', '2027/28', '2028/29', '2029/30', '2030/31', '2031/32', '2032/33', '2033/34', '2034/35', '2035/36', '2036/37', '2037/38', '2038/39', '2039/40', '2040/41', '2041/42', '2042/43', '2043/44', '2044/45', '2045/46', '2046/47', '2047/48', '2048/49', '2049/50'];
         const ESTADOS = {
@@ -1805,10 +1828,12 @@
             edad: (a, b) => a.edad - b.edad,
             nombre: (a, b) => a.nombre.localeCompare(b.nombre, 'es')
         };
-        const DB_KEY = 'cantera_manager21_v1';
+        const LOCAL_DB_KEY = 'cantera_manager21_v1';
 
+        /* ================= ESTADO ================= */
         let state = { jugadores: [], config: { club: 'Real Madrid CF', temporadaIdx: 4, modo: 'cloud' }, alineacion: { formacion: '4-3-3', slots: {} } };
         let vista = 'cards', currentSlot = null, onOkFn = null, syncT = null;
+        let currentUser = null;
 
         const $ = id => document.getElementById(id);
         const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -1822,18 +1847,60 @@
         function fmtValor(n) { if (n >= 1e6) { const v = n / 1e6; return '€' + (Number.isInteger(v) ? v : v.toFixed(1)).toString().replace('.', ',') + 'M'; } if (n >= 1e3) { const v = n / 1e3; return '€' + (Number.isInteger(v) ? v : v.toFixed(1)).toString().replace('.', ',') + 'K'; } return '€' + n; }
         function valorShort(n) { if (n >= 1e6) { const v = n / 1e6; return (Number.isInteger(v) ? v : +v.toFixed(1)) + 'M'; } if (n >= 1e3) { const v = n / 1e3; return (Number.isInteger(v) ? v : +v.toFixed(1)) + 'K'; } return String(n); }
 
-        function setConn(mode) {
-            const b = $('connBadge'); const m = mode || state.config.modo;
-            if (m === 'sync') { b.className = 'conn-badge sync'; b.innerHTML = '⏳ Sincronizando…'; return; }
-            if (m === 'cloud') { b.className = 'conn-badge cloud'; b.innerHTML = '☁️ Nube · Sincronizado'; }
-            else { b.className = 'conn-badge local'; b.innerHTML = '💾 Modo local'; }
+        /* ================= PERSISTENCIA & FIREBASE ================= */
+        async function save() {
+            try { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(state)); } catch (e) { }
+
+            if (currentUser && window.firebaseAuth) {
+                try {
+                    const { database, ref, set } = window.firebaseAuth;
+                    const userRef = ref(database, 'usuarios/' + currentUser.uid + '/partida');
+                    await set(userRef, state);
+                } catch (err) {
+                    console.error("Error al guardar en Firebase:", err);
+                    toast('Error al sincronizar con la nube. Guardado local.', 'error');
+                }
+            }
         }
-        function save() {
-            try { localStorage.setItem(DB_KEY, JSON.stringify(state)); } catch (e) { }
-            if (state.config.modo === 'cloud') { setConn('sync'); clearTimeout(syncT); syncT = setTimeout(() => setConn('cloud'), 750); }
-            else setConn('local');
+
+        async function load() {
+            if (currentUser && window.firebaseAuth) {
+                try {
+                    const { database, ref, get, child } = window.firebaseAuth;
+                    const dbRef = ref(database);
+                    const snapshot = await get(child(dbRef, `usuarios/${currentUser.uid}/partida`));
+                    if (snapshot.exists()) {
+                        const d = snapshot.val();
+                        if (d && d.jugadores) {
+                            state = Object.assign(state, d);
+                            state.alineacion = state.alineacion || { formacion: '4-3-3', slots: {} };
+                            state.alineacion.slots = state.alineacion.slots || {};
+                            return true;
+                        }
+                    } else {
+                        await save();
+                        return true;
+                    }
+                } catch (e) {
+                    console.error("Error cargando de Firebase:", e);
+                }
+            }
+
+            try {
+                const raw = localStorage.getItem(LOCAL_DB_KEY);
+                if (raw) {
+                    const d = JSON.parse(raw);
+                    if (d && d.jugadores) {
+                        state = Object.assign(state, d);
+                        state.alineacion = state.alineacion || { formacion: '4-3-3', slots: {} };
+                        state.alineacion.slots = state.alineacion.slots || {};
+                        return true;
+                    }
+                }
+            } catch (e) { }
+            return false;
         }
-        function load() { try { const raw = localStorage.getItem(DB_KEY); if (raw) { const d = JSON.parse(raw); if (d && d.jugadores) { state = Object.assign(state, d); state.alineacion = state.alineacion || { formacion: '4-3-3', slots: {} }; state.alineacion.slots = state.alineacion.slots || {}; return true; } } } catch (e) { } return false; }
+
         function seedData() {
             const mk = o => Object.assign({ id: uid(), historial: [], notas: '', clubDestino: '', prestamoDur: '', clubSeguimiento: '' }, o);
             const j1 = mk({ nombre: 'Iker Navarro', posicion: 'POR', edad: 17, ovr: 62, potMin: 78, potMax: 88, valor: 1200000, nacionalidad: 'España', avatar: 0, estado: 'plantilla', notas: 'Reflejos felinos. Traborar juego aéreo y saque de portería.', historial: [{ t: '2023/24', estado: 'En la Cantera', pj: 22, g: 0, a: 1, ta: 1, tr: 0, ovr: 58 }] });
@@ -1849,6 +1916,47 @@
             save();
         }
 
+        /* ================= AUTH UI & LOGIC ================= */
+        function renderAuthUI() {
+            const container = $('authContainer');
+            if (!container) return;
+            if (currentUser) {
+                container.innerHTML = `
+                    <div class="user-profile-chip" title="${esc(currentUser.email)}">
+                        <img src="${currentUser.photoURL || AVATARES[0]}" alt="Avatar">
+                        <span style="max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${esc(currentUser.displayName || 'Manager')}</span>
+                    </div>
+                    <button class="btn btn-ghost" id="btnLogout" style="padding: 8px 14px; font-size: 13px;">🚪 Salir</button>
+                `;
+                $('btnLogout').onclick = async () => {
+                    try {
+                        await window.firebaseAuth.signOut(window.firebaseAuth.auth);
+                        toast('Sesión cerrada correctamente.', 'info');
+                    } catch (e) {
+                        toast('Error al cerrar sesión', 'error');
+                    }
+                };
+            } else {
+                container.innerHTML = `
+                    <button class="btn btn-primary" id="btnLoginGoogle" style="padding: 9px 18px; font-size: 13.5px;">
+                        <svg style="width:16px;height:16px;margin-right:6px;" viewBox="0 0 24 24"><path fill="currentColor" d="M21.35 11.1H12v2.8h5.35c-.24 1.25-1.4 3.6-5.35 3.6-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.15-2.11C16.5 3.4 14.48 2.6 12 2.6 6.8 2.6 2.6 6.8 2.6 12s4.2 9.4 9.4 9.4c5.43 0 9.03-3.82 9.03-9.2 0-.63-.07-1.1-.18-1.5z"/></svg>
+                        Iniciar sesión con Google
+                    </button>
+                `;
+                $('btnLoginGoogle').onclick = async () => {
+                    try {
+                        const { auth, signInWithPopup, provider } = window.firebaseAuth;
+                        await signInWithPopup(auth, provider);
+                        toast('¡Sesión iniciada con Google con éxito!');
+                    } catch (e) {
+                        console.error(e);
+                        toast('No se pudo completar el inicio de sesión con Google.', 'error');
+                    }
+                };
+            }
+        }
+
+        /* ================= TOASTS / MODALES ================= */
         function toast(msg, type) { const t = document.createElement('div'); t.className = 'toast ' + (type || 'ok'); t.innerHTML = (type === 'error' ? '⚠️ ' : type === 'info' ? 'ℹ️ ' : '✅ ') + msg; $('toasts').appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3400); }
         function openModal(id) { $(id).classList.add('open'); }
         function closeModal(id) { $(id).classList.remove('open'); }
@@ -1857,7 +1965,8 @@
         function showConfirm(title, msg, fn, okTxt) { $('cfTitle').textContent = title; $('cfMsg').innerHTML = msg; onOkFn = fn; $('cfOk').textContent = okTxt || 'Confirmar'; openModal('mb-confirm'); }
         $('cfOk').onclick = () => { closeModal('mb-confirm'); if (onOkFn) { const f = onOkFn; onOkFn = null; f(); } };
 
-        function updateHeader() { $('heroSub').textContent = state.config.club + ' · Temporada ' + TEMPORADAS[state.config.temporadaIdx]; setConn(); }
+        /* ================= RENDER ================= */
+        function updateHeader() { $('heroSub').textContent = state.config.club + ' · Temporada ' + TEMPORADAS[state.config.temporadaIdx]; }
         function renderStats() {
             const arr = state.jugadores, n = arr.length;
             $('mTotal').textContent = n;
@@ -1927,6 +2036,7 @@
         }
         function renderAll() { updateHeader(); renderStats(); renderContent(); }
 
+        /* ================= CRUD ================= */
         $('content').addEventListener('click', e => {
             const btn = e.target.closest('[data-act]'); if (!btn) return; const id = btn.dataset.id, act = btn.dataset.act;
             if (act === 'edit') openPlayerForm(id);
@@ -1936,7 +2046,7 @@
         });
         function askDelete(id) {
             const p = byId(id); if (!p) return;
-            showConfirm('Eliminar jugador', `¿Seguro que quieres eliminar a <b style="color:#fff">${esc(p.nombre)}</b> de tu carrera? Esta acción no se puede deshoner.`, () => {
+            showConfirm('Eliminar jugador', `¿Seguro que quieres eliminar a <b style="color:#fff">${esc(p.nombre)}</b> de tu carrera? Esta acción no se puede deshacer.`, () => {
                 state.jugadores = state.jugadores.filter(j => j.id !== id); sanitizeLineup(); save(); renderAll(); toast(`Jugador ${esc(p.nombre)} eliminado.`, 'info');
             }, '🗑️ Eliminar');
         }
@@ -1947,6 +2057,7 @@
             }, '🚀 Promocionar');
         }
 
+        /* formulario */
         function fillSelects() {
             $('fPosJ').innerHTML = POSICIONES.map(p => `<option value="${p.id}">${p.id} · ${p.n}</option>`).join('');
             $('fNac').innerHTML = NACIONALIDADES.map(x => `<option>${x[0]}</option>`).join('');
@@ -2003,6 +2114,7 @@
             sanitizeLineup(); save(); renderAll(); closeModal('mb-player');
         });
 
+        /* ================= HISTORIAL ================= */
         function openHistorial(id) {
             const p = byId(id); if (!p) return;
             $('histTitle').innerHTML = `📜 ${esc(p.nombre)} <span class="hist-sub">· ${p.posicion} · ${p.edad} años · ${fmtValor(p.valor)}</span>`;
@@ -2011,6 +2123,7 @@
             openModal('mb-hist');
         }
 
+        /* ================= CIERRE DE TEMPORADA ================= */
         function sugerirOVR(p) { const gap = p.potMax - p.ovr; if (gap <= 0) return p.ovr; const f = p.edad <= 17 ? 0.4 : p.edad <= 19 ? 0.3 : p.edad <= 21 ? 0.2 : 0.12; return Math.min(99, p.ovr + Math.min(gap, Math.max(1, Math.round(gap * f)))); }
         function openCierre() {
             if (state.config.temporadaIdx >= TEMPORADAS.length - 1) { toast('La carrera llegó a su fin (2049/50). No hay más temporadas.', 'error'); return; }
@@ -2042,13 +2155,13 @@
             toast(`🏁 Temporada ${t} cerrada. ¡Bienvenido a la ${TEMPORADAS[state.config.temporadaIdx]}!`);
         };
 
+        /* ================= TÁCTICA ================= */
         function sanitizeLineup() { const maps = state.alineacion.slots || {}; for (const f in maps) { for (const k in maps[f]) { const pl = byId(maps[f][k]); if (!pl || pl.estado !== 'plantilla') delete maps[f][k]; } } }
         function openTactico() { $('formSel').value = state.alineacion.formacion; hidePicker(); renderPitch(); openModal('mb-tactico'); }
         $('formSel').addEventListener('change', () => { state.alineacion.formacion = $('formSel').value; save(); renderPitch(); toast('Formación cambiada a ' + state.alineacion.formacion, 'info'); });
         function renderPitch() {
             const f = state.alineacion.formacion; const slots = FORMACIONES[f]; const map = state.alineacion.slots[f] || {};
             const lines = `<div class="pl-box top"></div><div class="pl-box bot"></div><div class="pl-line"></div><div class="pl-circle"></div>`;
-            $('pitch').insertAdjacentHTML = '';
             const picker = $('pickerPanel');
             $('pitch').innerHTML = lines + slots.map((s, i) => {
                 const pl = byId(map[i]);
@@ -2062,7 +2175,7 @@
         $('pitch').addEventListener('click', e => {
             const clr = e.target.closest('[data-clear]');
             if (clr) { const f = state.alineacion.formacion; delete (state.alineacion.slots[f] || {})[clr.dataset.clear]; save(); renderPitch(); return; }
-            const chip = e.target.closest('.chip'); if (!chip || !chip.dataset.slot && chip.dataset.slot !== 0) return;
+            const chip = e.target.closest('.chip'); if (!chip || (!chip.dataset.slot && chip.dataset.slot !== '0')) return;
             if (!chip.classList.contains('on') || e.target.closest('.chip') && !clr) { openPicker(+chip.dataset.slot); }
         });
         function openPicker(slot) {
@@ -2085,83 +2198,88 @@
             showConfirm('Reiniciar alineación', `¿Vaciar todos los titulares de la formación <b>${f}</b>?`, () => { state.alineacion.slots[f] = {}; save(); renderPitch(); toast('Alineación reiniciada.', 'info'); }, '🔄 Reiniciar');
         };
 
+        /* ================= AJUSTES & EXPORT/IMPORT ================= */
+        function openAjustes() {
+            $('aClub').value = state.config.club; $('aTemp').value = state.config.temporadaIdx;
+            openModal('mb-ajustes');
+        }
+        $('aSave').onclick = async () => {
+            state.config.club = $('aClub').value.trim() || 'Mi Club';
+            state.config.temporadaIdx = Math.min(TEMPORADAS.length - 1, Math.max(0, +$('aTemp').value || 0));
+            await save(); renderAll(); closeModal('mb-ajustes'); toast('⚙️ Configuración de carrera guardada.');
+        };
+        $('aSync').onclick = async () => { await save(); toast('☁️ Datos sincronizados con Firebase Cloud.'); };
+        $('aWipe').onclick = () => { showConfirm('Reiniciar aplicación', 'Se borrarán <b>TODOS</b> los datos locales y sincronizados. ¿Continuar?', () => { localStorage.removeItem(LOCAL_DB_KEY); location.reload(); }, '🗑️ Borrar todo'); };
+
+        /* Exportar base de datos JSON */
         $('btnExport').onclick = () => {
-            try {
-                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
-                const downloadAnchor = document.createElement('a');
-                downloadAnchor.setAttribute("href", dataStr);
-                const dateTag = new Date().toISOString().slice(0, 10);
-                downloadAnchor.setAttribute("download", `cantera_manager21_backup_${dateTag}.json`);
-                document.body.appendChild(downloadAnchor);
-                downloadAnchor.click();
-                downloadAnchor.remove();
-                toast('📤 Base de datos exportada en formato JSON con éxito.');
-            } catch (err) {
-                toast('Error al exportar la base de datos.', 'error');
-            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `cantera_manager21_backup_${new Date().toISOString().slice(0, 10)}.json`);
+            document.body.appendChild(dlAnchorElem);
+            dlAnchorElem.click();
+            dlAnchorElem.remove();
+            toast('📥 Base de datos exportada con éxito.');
         };
 
-        $('btnImport').onclick = () => {
-            $('fileImportInput').click();
-        };
-
-        $('fileImportInput').onchange = e => {
+        /* Importar base de datos JSON */
+        $('fileImport').addEventListener('change', e => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = event => {
+            reader.onload = async event => {
                 try {
                     const parsed = JSON.parse(event.target.result);
-                    // Validar estructura básica requerida manteniendo los campos de ejemplo
-                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.jugadores) && parsed.config) {
-                        state = {
-                            jugadores: parsed.jugadores,
-                            config: {
-                                club: parsed.config.club || 'Mi Club',
-                                modo: parsed.config.modo || 'local',
-                                temporadaIdx: typeof parsed.config.temporadaIdx === 'number' ? parsed.config.temporadaIdx : 4
-                            },
-                            alineacion: parsed.alineacion && typeof parsed.alineacion === 'object' ? parsed.alineacion : { formacion: '4-3-3', slots: {} }
-                        };
-                        save();
-                        fillSelects();
+                    if (parsed && Array.isArray(parsed.jugadores) && parsed.config) {
+                        state = parsed;
+                        state.alineacion = state.alineacion || { formacion: '4-3-3', slots: {} };
+                        state.alineacion.slots = state.alineacion.slots || {};
+                        await save();
                         renderAll();
                         closeModal('mb-ajustes');
-                        toast('📥 Base de datos importada correctamente desde JSON.');
+                        toast('📤 Base de datos importada correctamente.');
                     } else {
-                        toast('El archivo JSON no tiene la estructura válida de Cantera Manager 21.', 'error');
+                        toast('El archivo no tiene un formato válido de Cantera Manager 21.', 'error');
                     }
                 } catch (err) {
-                    toast('Error al leer el archivo JSON. Verifique el formato.', 'error');
+                    toast('Error al leer el archivo JSON de respaldo.', 'error');
                 }
-                // Limpiar input para permitir reimportar el mismo archivo si es necesario
                 e.target.value = '';
             };
             reader.readAsText(file);
-        };
+        });
 
-        function openAjustes() {
-            $('aClub').value = state.config.club; $('aTemp').value = state.config.temporadaIdx;
-            document.querySelectorAll('input[name="aModo"]').forEach(r => r.checked = r.value === state.config.modo);
-            $('aSync').style.display = state.config.modo === 'cloud' ? 'inline-flex' : 'none';
-            openModal('mb-ajustes');
-        }
-        $('aSave').onclick = () => {
-            state.config.club = $('aClub').value.trim() || 'Mi Club';
-            state.config.temporadaIdx = Math.min(TEMPORADAS.length - 1, Math.max(0, +$('aTemp').value || 0));
-            const m = document.querySelector('input[name="aModo"]:checked'); state.config.modo = m ? m.value : 'local';
-            save(); renderAll(); closeModal('mb-ajustes'); toast('⚙️ Configuración de carrera guardada.');
-        };
-        $('aSync').onclick = () => { setConn('sync'); setTimeout(() => { setConn('cloud'); toast('☁️ Datos sincronizados con Firebase Cloud.'); }, 1000); };
-        $('aWipe').onclick = () => { showConfirm('Reiniciar aplicación', 'Se borrarán <b>TODOS</b> los datos (jugadores, historial, alineación y configuración). ¿Continuar?', () => { localStorage.removeItem(DB_KEY); location.reload(); }, '🗑️ Borrar todo'); };
-
+        /* ================= FILTROS / VISTA ================= */
         ['fSearch', 'fPos', 'fEstado', 'fPot', 'fSort'].forEach(id => { const el = $(id); el.addEventListener('input', renderContent); el.addEventListener('change', renderContent); });
         $('vCards').onclick = () => { vista = 'cards'; $('vCards').classList.add('active'); $('vTabla').classList.remove('active'); renderContent(); };
         $('vTabla').onclick = () => { vista = 'tabla'; $('vTabla').classList.add('active'); $('vCards').classList.remove('active'); renderContent(); };
 
+        /* ================= INIT & AUTH LISTENER ================= */
         fillSelects();
-        if (!load()) seedData();
-        renderAll();
+
+        window.addEventListener('firebase-loaded', () => {
+            const { auth, onAuthStateChanged } = window.firebaseAuth;
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                renderAuthUI();
+                if (user) {
+                    await load();
+                } else {
+                    await load();
+                }
+                renderAll();
+            });
+        });
+
+        setTimeout(async () => {
+            if (!currentUser) {
+                await load();
+                if (!state.jugadores.length) seedData();
+                renderAll();
+            }
+        }, 1200);
     </script>
 </body>
+
 </html>
