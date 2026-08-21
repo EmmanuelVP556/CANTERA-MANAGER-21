@@ -1467,7 +1467,6 @@
 </head>
 
 <body>
-
     <header>
         <div class="hero-inner">
             <div class="brand">
@@ -1739,6 +1738,16 @@
                                         style="color:var(--muted);font-weight:600">Modo offline</small></span></label>
                         </div>
                     </div>
+                    <div class="field span2" style="border-top:1px solid var(--line);padding-top:14px;margin-top:4px;">
+                        <label style="margin-bottom:8px">📥 / 📤 Gestión de Base de Datos JSON</label>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            <button type="button" class="btn btn-ghost" id="btnExport" style="flex:1">📤 Exportar
+                                JSON</button>
+                            <button type="button" class="btn btn-ghost" id="btnImport" style="flex:1">📥 Importar
+                                JSON</button>
+                            <input type="file" id="fileImportInput" accept=".json" style="display:none">
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="modal-foot" style="justify-content:space-between">
@@ -1754,7 +1763,6 @@
     <div id="toasts"></div>
 
     <script>
-        /* ================= CONSTANTES ================= */
         const AVATARES = [
             'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/16068db3c-0241-4420-80a0-c5f30bcd8cfe.png',
             'https://image.qwenlm.ai/public_source/44c2e922-d75d-480c-9b98-12d0d875195f/11263839e-871a-4273-852f-a5ebbec8605b.png',
@@ -1799,7 +1807,6 @@
         };
         const DB_KEY = 'cantera_manager21_v1';
 
-        /* ================= ESTADO ================= */
         let state = { jugadores: [], config: { club: 'Real Madrid CF', temporadaIdx: 4, modo: 'cloud' }, alineacion: { formacion: '4-3-3', slots: {} } };
         let vista = 'cards', currentSlot = null, onOkFn = null, syncT = null;
 
@@ -1815,7 +1822,6 @@
         function fmtValor(n) { if (n >= 1e6) { const v = n / 1e6; return '€' + (Number.isInteger(v) ? v : v.toFixed(1)).toString().replace('.', ',') + 'M'; } if (n >= 1e3) { const v = n / 1e3; return '€' + (Number.isInteger(v) ? v : v.toFixed(1)).toString().replace('.', ',') + 'K'; } return '€' + n; }
         function valorShort(n) { if (n >= 1e6) { const v = n / 1e6; return (Number.isInteger(v) ? v : +v.toFixed(1)) + 'M'; } if (n >= 1e3) { const v = n / 1e3; return (Number.isInteger(v) ? v : +v.toFixed(1)) + 'K'; } return String(n); }
 
-        /* ================= PERSISTENCIA ================= */
         function setConn(mode) {
             const b = $('connBadge'); const m = mode || state.config.modo;
             if (m === 'sync') { b.className = 'conn-badge sync'; b.innerHTML = '⏳ Sincronizando…'; return; }
@@ -1843,7 +1849,6 @@
             save();
         }
 
-        /* ================= TOASTS / MODALES ================= */
         function toast(msg, type) { const t = document.createElement('div'); t.className = 'toast ' + (type || 'ok'); t.innerHTML = (type === 'error' ? '⚠️ ' : type === 'info' ? 'ℹ️ ' : '✅ ') + msg; $('toasts').appendChild(t); setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, 3400); }
         function openModal(id) { $(id).classList.add('open'); }
         function closeModal(id) { $(id).classList.remove('open'); }
@@ -1852,7 +1857,6 @@
         function showConfirm(title, msg, fn, okTxt) { $('cfTitle').textContent = title; $('cfMsg').innerHTML = msg; onOkFn = fn; $('cfOk').textContent = okTxt || 'Confirmar'; openModal('mb-confirm'); }
         $('cfOk').onclick = () => { closeModal('mb-confirm'); if (onOkFn) { const f = onOkFn; onOkFn = null; f(); } };
 
-        /* ================= RENDER ================= */
         function updateHeader() { $('heroSub').textContent = state.config.club + ' · Temporada ' + TEMPORADAS[state.config.temporadaIdx]; setConn(); }
         function renderStats() {
             const arr = state.jugadores, n = arr.length;
@@ -1923,7 +1927,6 @@
         }
         function renderAll() { updateHeader(); renderStats(); renderContent(); }
 
-        /* ================= CRUD ================= */
         $('content').addEventListener('click', e => {
             const btn = e.target.closest('[data-act]'); if (!btn) return; const id = btn.dataset.id, act = btn.dataset.act;
             if (act === 'edit') openPlayerForm(id);
@@ -1944,7 +1947,6 @@
             }, '🚀 Promocionar');
         }
 
-        /* formulario */
         function fillSelects() {
             $('fPosJ').innerHTML = POSICIONES.map(p => `<option value="${p.id}">${p.id} · ${p.n}</option>`).join('');
             $('fNac').innerHTML = NACIONALIDADES.map(x => `<option>${x[0]}</option>`).join('');
@@ -2001,7 +2003,6 @@
             sanitizeLineup(); save(); renderAll(); closeModal('mb-player');
         });
 
-        /* ================= HISTORIAL ================= */
         function openHistorial(id) {
             const p = byId(id); if (!p) return;
             $('histTitle').innerHTML = `📜 ${esc(p.nombre)} <span class="hist-sub">· ${p.posicion} · ${p.edad} años · ${fmtValor(p.valor)}</span>`;
@@ -2010,7 +2011,6 @@
             openModal('mb-hist');
         }
 
-        /* ================= CIERRE DE TEMPORADA ================= */
         function sugerirOVR(p) { const gap = p.potMax - p.ovr; if (gap <= 0) return p.ovr; const f = p.edad <= 17 ? 0.4 : p.edad <= 19 ? 0.3 : p.edad <= 21 ? 0.2 : 0.12; return Math.min(99, p.ovr + Math.min(gap, Math.max(1, Math.round(gap * f)))); }
         function openCierre() {
             if (state.config.temporadaIdx >= TEMPORADAS.length - 1) { toast('La carrera llegó a su fin (2049/50). No hay más temporadas.', 'error'); return; }
@@ -2042,7 +2042,6 @@
             toast(`🏁 Temporada ${t} cerrada. ¡Bienvenido a la ${TEMPORADAS[state.config.temporadaIdx]}!`);
         };
 
-        /* ================= TÁCTICA ================= */
         function sanitizeLineup() { const maps = state.alineacion.slots || {}; for (const f in maps) { for (const k in maps[f]) { const pl = byId(maps[f][k]); if (!pl || pl.estado !== 'plantilla') delete maps[f][k]; } } }
         function openTactico() { $('formSel').value = state.alineacion.formacion; hidePicker(); renderPitch(); openModal('mb-tactico'); }
         $('formSel').addEventListener('change', () => { state.alineacion.formacion = $('formSel').value; save(); renderPitch(); toast('Formación cambiada a ' + state.alineacion.formacion, 'info'); });
@@ -2086,7 +2085,61 @@
             showConfirm('Reiniciar alineación', `¿Vaciar todos los titulares de la formación <b>${f}</b>?`, () => { state.alineacion.slots[f] = {}; save(); renderPitch(); toast('Alineación reiniciada.', 'info'); }, '🔄 Reiniciar');
         };
 
-        /* ================= AJUSTES ================= */
+        $('btnExport').onclick = () => {
+            try {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                const dateTag = new Date().toISOString().slice(0, 10);
+                downloadAnchor.setAttribute("download", `cantera_manager21_backup_${dateTag}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+                toast('📤 Base de datos exportada en formato JSON con éxito.');
+            } catch (err) {
+                toast('Error al exportar la base de datos.', 'error');
+            }
+        };
+
+        $('btnImport').onclick = () => {
+            $('fileImportInput').click();
+        };
+
+        $('fileImportInput').onchange = e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = event => {
+                try {
+                    const parsed = JSON.parse(event.target.result);
+                    // Validar estructura básica requerida manteniendo los campos de ejemplo
+                    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.jugadores) && parsed.config) {
+                        state = {
+                            jugadores: parsed.jugadores,
+                            config: {
+                                club: parsed.config.club || 'Mi Club',
+                                modo: parsed.config.modo || 'local',
+                                temporadaIdx: typeof parsed.config.temporadaIdx === 'number' ? parsed.config.temporadaIdx : 4
+                            },
+                            alineacion: parsed.alineacion && typeof parsed.alineacion === 'object' ? parsed.alineacion : { formacion: '4-3-3', slots: {} }
+                        };
+                        save();
+                        fillSelects();
+                        renderAll();
+                        closeModal('mb-ajustes');
+                        toast('📥 Base de datos importada correctamente desde JSON.');
+                    } else {
+                        toast('El archivo JSON no tiene la estructura válida de Cantera Manager 21.', 'error');
+                    }
+                } catch (err) {
+                    toast('Error al leer el archivo JSON. Verifique el formato.', 'error');
+                }
+                // Limpiar input para permitir reimportar el mismo archivo si es necesario
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
         function openAjustes() {
             $('aClub').value = state.config.club; $('aTemp').value = state.config.temporadaIdx;
             document.querySelectorAll('input[name="aModo"]').forEach(r => r.checked = r.value === state.config.modo);
@@ -2102,16 +2155,13 @@
         $('aSync').onclick = () => { setConn('sync'); setTimeout(() => { setConn('cloud'); toast('☁️ Datos sincronizados con Firebase Cloud.'); }, 1000); };
         $('aWipe').onclick = () => { showConfirm('Reiniciar aplicación', 'Se borrarán <b>TODOS</b> los datos (jugadores, historial, alineación y configuración). ¿Continuar?', () => { localStorage.removeItem(DB_KEY); location.reload(); }, '🗑️ Borrar todo'); };
 
-        /* ================= FILTROS / VISTA ================= */
         ['fSearch', 'fPos', 'fEstado', 'fPot', 'fSort'].forEach(id => { const el = $(id); el.addEventListener('input', renderContent); el.addEventListener('change', renderContent); });
         $('vCards').onclick = () => { vista = 'cards'; $('vCards').classList.add('active'); $('vTabla').classList.remove('active'); renderContent(); };
         $('vTabla').onclick = () => { vista = 'tabla'; $('vTabla').classList.add('active'); $('vCards').classList.remove('active'); renderContent(); };
 
-        /* ================= INIT ================= */
         fillSelects();
         if (!load()) seedData();
         renderAll();
     </script>
 </body>
-
 </html>
